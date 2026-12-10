@@ -27,7 +27,6 @@ from terminaltexteffects.engine._row_cache import RowCache
 from terminaltexteffects.engine.base_character import EffectCharacter
 from terminaltexteffects.engine.base_config import BaseConfig
 from terminaltexteffects.engine.terminal_input import ParsedCharacter, VirtualScreenParser
-from terminaltexteffects.engine.world import World
 from terminaltexteffects.utils import ansitools, argutils, geometry
 from terminaltexteffects.utils.argutils import CharacterGroup, CharacterOrder, CharacterSort, ColorSort
 from terminaltexteffects.utils.exceptions import (
@@ -49,7 +48,7 @@ if typing.TYPE_CHECKING:
     from collections.abc import Callable
 
 _CHARACTER_ID_KEY = attrgetter("_character_id")
-_LAYER_KEY = attrgetter("_layer", "_depth_order")
+_LAYER_KEY = attrgetter("_layer")
 _SPIRAL_SORT_OPTIONS: dict[CharacterOrder, tuple[int, tuple[int, ...]]] = {
     CharacterOrder.SPIRAL_CLOCKWISE: (1, (0,)),
     CharacterOrder.SPIRAL_COUNTER_CLOCKWISE: (-1, (0,)),
@@ -325,7 +324,6 @@ class Terminal:
         config (TerminalConfig): Immutable construction-time configuration snapshot. To apply different settings,
             construct a new `Terminal` from a mutable `TerminalConfig`.
         canvas (Canvas): The canvas in the terminal.
-        world (World): The 3D world: its text plane covers the canvas, and every character starts on it.
         character_by_input_coord (dict[Coord, EffectCharacter]): Mapping of input-character leading coordinates and
             fill characters keyed by canvas coordinates. Accessing the mapping materializes any deferred fill
             characters. Characters created with `add_character()` are tracked separately.
@@ -409,8 +407,6 @@ class Terminal:
             terminal_dimensions if terminal_dimensions is not None else self._get_terminal_dimensions()
         )
         self.canvas = canvas_module.Canvas(*self._get_canvas_dimensions())
-        self.world = World(self.canvas)
-        self.world._attach_terminal(self)
         if not self.config.ignore_terminal_dimensions:
             self.canvas_column_offset, self.canvas_row_offset = self._calc_canvas_offsets()
         else:
@@ -478,7 +474,6 @@ class Terminal:
         self._visible_character_layer_counts: dict[int, int] = {}
         self._visible_characters_by_layer: list[EffectCharacter] = []
         self._visible_character_order_dirty = False
-        self._depth_ordered_character_count = 0
         self._visible_wide_character_count = 0
         self._blank_row = " " * self.visible_right
         self._blank_terminal_state = [self._blank_row] * self.visible_top
@@ -502,20 +497,6 @@ class Terminal:
             *self._added_characters,
         ):
             self._row_cache.track(character)
-
-    def _project_all_characters(self) -> None:
-        """Project every character again, after the camera or a body moved."""
-        for character in (
-            *self._input_characters,
-            *self._inner_fill_characters,
-            *self._outer_fill_characters,
-            *self._added_characters,
-        ):
-            motion = character.motion
-            if motion.current_coord is not motion._cell:
-                # The effect assigned a cell since the last tick: take it before projecting, or it would be lost.
-                motion._sync()
-            motion._resolve()
 
     def _build_input_character(self, parsed_character: ParsedCharacter, character_id_offset: int) -> EffectCharacter:
         """Allocate one terminal-owned character from parser output."""
@@ -1393,9 +1374,7 @@ class Terminal:
         """Set whether a character participates in terminal rendering.
 
         This updates both the character's internal visibility flag and the terminal's
-        tracked set of currently visible characters. A character the world hides, because
-        it is behind the camera or faces away on a body that hides such characters, stays
-        hidden until the view sees it again.
+        tracked set of currently visible characters.
 
         Args:
             character (EffectCharacter): Character whose visibility should be updated.
@@ -1413,12 +1392,6 @@ class Terminal:
             raise InvalidCharacterError(character)
         if not isinstance(is_visible, bool):
             raise InvalidCharacterVisibilityError(is_visible)
-        motion = character.motion
-        if motion._view_hidden:
-            # Behind the camera or facing away: a request to show waits until the view sees it again.
-            motion._show_when_seen = is_visible
-            if is_visible:
-                return
         visibility_changed = character._is_visible != is_visible
         character._is_visible = is_visible
         if is_visible:
@@ -1472,18 +1445,6 @@ class Terminal:
         if self._row_cache is not None:
             self._row_cache.layer_changed(character)
 
-    def _notify_character_depth_order_changed(self, character: EffectCharacter, previous_order: float) -> None:
-        """Track characters ordered by depth within their layer and reorder painting if one is visible."""
-        if not previous_order:
-            self._depth_ordered_character_count += 1
-        if not character._depth_order:
-            self._depth_ordered_character_count -= 1
-        if character not in self._visible_characters:
-            return
-        self._visible_character_order_dirty = True
-        if self._row_cache is not None:
-            self._row_cache.layer_changed(character)
-
     def _notify_character_cell_width_changed(self, character: EffectCharacter, previous_width: int) -> None:
         """Update the visible wide-character count after a visual-width transition."""
         if character not in self._visible_characters:
@@ -1494,8 +1455,8 @@ class Terminal:
             self._visible_wide_character_count += 1
 
     def _get_visible_characters_in_painter_order(self) -> list[EffectCharacter]:
-        """Return visible characters ordered by layer, then depth order within the layer, then character ID."""
-        if len(self._visible_character_layer_counts) <= 1 and not self._depth_ordered_character_count:
+        """Return visible characters ordered by layer and then character ID."""
+        if len(self._visible_character_layer_counts) <= 1:
             return self._visible_characters_by_id
         if self._visible_character_order_dirty:
             self._visible_characters_by_layer = sorted(self._visible_characters_by_id, key=_LAYER_KEY)
