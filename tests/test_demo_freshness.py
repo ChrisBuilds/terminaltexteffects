@@ -58,7 +58,7 @@ def test_manifest_lists_exactly_the_demos(out_dir: Path, demos: dict[str, render
 def test_demo_matches_its_code(name: str, demo: render_demos.Demo, out_dir: Path, tmp_path: Path) -> None:
     """The demo records the same frames it was rendered from."""
     recording = tmp_path / "demo.tterec"
-    render_demos.record_for_render(demo, recording)
+    render_demos.record(demo, recording)
     expected = render_demos.read_manifest(out_dir).get(name)
     actual = render_demos.fingerprint(recording, demo, render_demos.DEFAULT_FPS)
     assert actual == expected, (
