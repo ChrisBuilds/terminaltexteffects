@@ -28,7 +28,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
-from terminaltexteffects.engine._recording import RecordingReader, RecordingWriter
+from terminaltexteffects.engine._recording import RecordingReader
 from terminaltexteffects.utils import export
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -38,9 +38,6 @@ GUIDE_EXAMPLES = PROJECT_ROOT / "docs" / "effectguide" / "examples"
 TUTORIAL_INPUT = GUIDE_EXAMPLES / "tutorial_input.txt"
 CONCEPT_INPUT = GUIDE_EXAMPLES / "concept_input.txt"
 COLOR_INPUT = GUIDE_EXAMPLES / "color_input.txt"
-EXAMPLES_3D = GUIDE_EXAMPLES / "3d"
-CANVAS_3D = ("--canvas-width", "80", "--canvas-height", "24", "--anchor-text", "c")
-"""The 3D Effects chapters run every example on an 80 by 24 canvas, so shapes have room around the text."""
 FORMATS = ("gif", "webp")
 DEMO_SEED = 1
 """Every demo records with this seed, so the same code always records the same frames."""
@@ -66,9 +63,6 @@ class Demo:
     start_hold: float = 0.0
     end_hold: float = 2.0
     effects_dir: Path | None = None
-    end_on_text: bool = True
-    """Keep the closing frames that show only the finished text. The 3D examples swap their shapes for the text when
-    they finish, and that text would open each loop of the animation, so their demos end on the last shape frame."""
 
 
 # Built-in effects render from `demo.txt` with default options. Add an entry here to change the options for a
@@ -190,116 +184,6 @@ GUIDE_DEMOS: dict[str, Demo] = {
         for algorithm in ("prims_simple", "recursive_backtracker", "aldous_broder")
     },
     "wave": Demo(effect="wave", input_file=CONCEPT_INPUT, effects_dir=GUIDE_EXAMPLES / "wave"),
-    **{
-        name: Demo(
-            effect=effect,
-            effect_args=effect_args,
-            tte_args=CANVAS_3D,
-            input_file=CONCEPT_INPUT,
-            effects_dir=EXAMPLES_3D / effect,
-            end_on_text=False,
-        )
-        for name, effect, effect_args in (
-            ("cubes", "cubes", ()),
-            ("cubes_wireframe", "cubes", ("--wireframe",)),
-            ("axes", "axes", ()),
-            ("cells", "cells", ()),
-            ("orbit", "orbit", ()),
-            ("turns_axes", "turns", ()),
-            ("turns_tumble", "turns", ("--mode", "tumble")),
-            ("turns_rest", "turns", ("--mode", "rest")),
-            ("roll", "roll", ()),
-            ("lens_0", "lens", ("--perspective", "0")),
-            ("lens_1", "lens", ()),
-            ("lens_2", "lens", ("--perspective", "2")),
-            ("depth", "depth", ()),
-            ("depth_see_through", "depth", ("--see-through",)),
-            ("card", "card", ()),
-            ("card_hide_back", "card", ("--hide-back",)),
-            ("gallery", "gallery", ()),
-            ("star", "star", ()),
-            ("star_wireframe", "star", ("--wireframe",)),
-            ("light", "light", ()),
-            ("light_torus", "light", ("--shape", "torus", "--symbols", "░▒▓█")),
-            ("texture_grid", "texture", ()),
-            ("texture_text", "texture", ("--text",)),
-            ("ink", "ink", ()),
-            ("ink_lit", "ink", ("--light", "1")),
-            ("handoff", "handoff", ()),
-            ("nodes", "nodes", ()),
-            ("flight", "flight", ()),
-            ("flight_filled", "flight", ("--filled",)),
-            ("routes", "routes", ()),
-            ("logo", "logo", ()),
-            ("die", "die", ()),
-            ("globe", "globe", ()),
-            ("ticker", "ticker", ("--message", " HELLO ·")),
-            ("wireframes", "wireframes", ()),
-            ("surfaces", "surfaces", ()),
-            ("eases", "eases", ()),
-            ("detail", "detail", ()),
-            ("detail_wireframe", "detail", ("--wireframe",)),
-        )
-    },
-    "cameraorbit": Demo(
-        effect="cameraorbit",
-        tte_args=("--canvas-width", "80", "--canvas-height", "32", "--anchor-text", "c"),
-        input_file=CONCEPT_INPUT,
-        effects_dir=EXAMPLES_3D / "cameraorbit",
-        end_on_text=False,
-    ),
-    **{
-        f"camera_{lesson.replace('-', '_')}": Demo(
-            effect="cameralab",
-            effect_args=("--lesson", lesson),
-            tte_args=("--canvas-width", "80", "--canvas-height", "32", "--anchor-text", "c"),
-            input_file=CONCEPT_INPUT,
-            effects_dir=EXAMPLES_3D / "cameralab",
-            end_on_text=False,
-        )
-        for lesson in (
-            "travel",
-            "turns",
-            "orthographic",
-            "dolly",
-            "zoom",
-            "sampled",
-            "follow",
-            "world-light",
-            "camera-light",
-            "sequence",
-            "restore",
-            "clip",
-        )
-    },
-    # The Spin tutorial: each step under one command name. Step 6 is the finished effect.
-    **{
-        f"myspin_step{step}": Demo(
-            effect="myspin",
-            tte_args=CANVAS_3D,
-            input_file=CONCEPT_INPUT,
-            effects_dir=EXAMPLES_3D / f"myspin_step{step}",
-            end_on_text=False,
-        )
-        for step in range(1, 7)
-    },
-    "myspin_step6_options": Demo(
-        effect="myspin",
-        effect_args=(
-            "--spin-turns",
-            "1",
-            "--start-distance",
-            "60",
-            "--hide-back",
-            "--final-gradient-stops",
-            "ffb000",
-            "ff5fd7",
-        ),
-        tte_args=CANVAS_3D,
-        input_file=CONCEPT_INPUT,
-        effects_dir=EXAMPLES_3D / "myspin_step6",
-        end_on_text=False,
-    ),
     "travel_canvas": Demo(
         effect="travel",
         tte_args=("--canvas-width", "60", "--canvas-height", "14", "--anchor-text", "c"),
@@ -370,19 +254,6 @@ def record(demo: Demo, path: Path) -> None:
         run(command, os.environ | {"TTE_DEV_EFFECTS_DIR": str(demo.effects_dir), "XDG_CONFIG_HOME": config_home})
 
 
-def drop_final_text(recording: Path) -> None:
-    """Remove the frames at the end of `recording` that repeat its last frame, the finished text."""
-    with RecordingReader(recording) as reader:
-        header = reader.header
-        frames = list(reader.frames())
-    while len(frames) > 1 and frames[-2] == frames[-1]:
-        frames.pop()
-    with RecordingWriter(recording, header) as writer:
-        writer.begin_segment("demo")
-        for frame in frames[:-1] or frames:
-            writer.write_frame(frame)
-
-
 def fingerprint(recording: Path, demo: Demo, fps: int) -> str:
     """Return a digest of the frames in `recording` and everything else that decides how the demo is drawn.
 
@@ -424,7 +295,7 @@ def current_fingerprint(demo: Demo, fps: int) -> str:
     """Record `demo` as it is drawn and return its fingerprint."""
     with tempfile.TemporaryDirectory(prefix="tte-demo-") as temp:
         recording = Path(temp) / "demo.tterec"
-        record_for_render(demo, recording)
+        record(demo, recording)
         return fingerprint(recording, demo, fps)
 
 
@@ -434,13 +305,6 @@ def stale_demos(available: dict[str, Demo], out_dir: Path, fps: int, jobs: int) 
     with ProcessPoolExecutor(max_workers=jobs) as executor:
         futures = {name: executor.submit(current_fingerprint, demo, fps) for name, demo in available.items()}
         return [name for name, future in futures.items() if future.result() != manifest.get(name)]
-
-
-def record_for_render(demo: Demo, path: Path) -> None:
-    """Record the demo as it is drawn: with the closing text dropped when the demo doesn't end on it."""
-    record(demo, path)
-    if not demo.end_on_text:
-        drop_final_text(path)
 
 
 @dataclass(frozen=True)
@@ -476,7 +340,7 @@ def render(name: str, demo: Demo, out_dir: Path, options: RenderOptions) -> tupl
     missing: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="tte-demo-") as temp:
         recording = Path(temp) / "demo.tterec"
-        record_for_render(demo, recording)
+        record(demo, recording)
         demo_fingerprint = fingerprint(recording, demo, options.fps)
         for fmt in options.formats:
             missing |= export.export_recording(
