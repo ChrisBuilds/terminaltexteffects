@@ -2790,7 +2790,7 @@
           "max": 0,
           "choices": [],
           "file": false,
-          "help": "Merge the character groups originating from either side of the terminal. (--reverse-direction is ignored when merging)"
+          "help": "Alternate the entry side of successive groups. With --merge, --reverse-direction has no effect."
         },
         "--movement-easing": {
           "min": 1,

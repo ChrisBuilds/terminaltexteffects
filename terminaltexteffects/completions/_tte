@@ -471,7 +471,7 @@ _shtab_tte_slide_options=(
   "--grouping[Direction to group characters. (default\: row)]:grouping:(row column diagonal)"
   "--gap[Number of frames to wait before adding the next group of characters. Increasing this value creates a more staggered effect. (default\: 2)]:(int >= 0):"
   "--reverse-direction[Reverse the direction of the characters. (default\: False)]"
-  "--merge[Merge the character groups originating from either side of the terminal. (--reverse-direction is ignored when merging) (default\: False)]"
+  "--merge[Alternate the entry side of successive groups. With --merge, --reverse-direction has no effect. (default\: False)]"
   "--movement-easing[Easing function to use for character movement. (default\: in_out_quad)]:(Easing Function):(linear in_sine out_sine in_out_sine in_quad out_quad in_out_quad in_cubic out_cubic in_out_cubic in_quart out_quart in_out_quart in_quint out_quint in_out_quint in_expo out_expo in_out_expo in_circ out_circ in_out_circ in_back out_back in_out_back in_elastic out_elastic in_out_elastic in_bounce out_bounce in_out_bounce)"
   "--final-gradient-stops[Space separated, unquoted, list of colors for the character gradient (applied across the canvas). If only one color is provided, the characters will be displayed in that color. (default\: 833ab4 fd1d1d fcb045)]:(XTerm [0-255] OR RGB Hex [000000-ffffff]):"
   "--final-gradient-steps[Space separated, unquoted, list of the number of gradient steps to use. More steps will create a smoother and longer gradient animation. (default\: 12)]:(int > 0):"

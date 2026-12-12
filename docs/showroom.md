@@ -4,6 +4,14 @@
 
 The effects shown below represent the built-in library of effects and their default configuration.
 
+Expand **Command Line Arguments** under a demo to see its options. To run an example in a POSIX shell,
+pipe text into the command after `Example:`. For instance, try [Slide](appguide.md#which-side-do-the-rows-enter-from)
+with two rows.
+
+```bash
+printf 'Row 1 - TOP LINE\nRow 2 - BASELINE\n' | terminaltexteffects slide --merge
+```
+
 ## Beams
 
 Creates beams which travel over the canvas illuminating the characters.
@@ -235,7 +243,7 @@ Forms bubbles with the characters. Bubbles float down and pop.
 
     Visit: https://easings.net/ for visualizations of the easing functions.
 
-    Example: terminaltexteffects bubbles [--rainbow] --bubble-colors d33aff 7395c4 43c2a7 02ff7f --pop-color ffffff --bubble-speed 0.5 --bubble-delay 20 --pop-condition row --movement-easing IN_OUT_SINE --final-gradient-stops d33aff 02ff7f --final-gradient-steps 12 --final-gradient-direction diagonal
+    Example: terminaltexteffects bubbles --rainbow --pop-condition row
     ```
 ---
 
@@ -314,7 +322,7 @@ Display a gradient that shifts colors across the terminal.
     --final-gradient-direction (diagonal, horizontal, vertical, radial)
         Direction of the final gradient across the text. (default: vertical)
 
-    Example: terminaltexteffects colorshift --gradient-stops e81416 ffa500 faeb36 79c314 487de7 4b369d 70369d --gradient-steps 12 --gradient-frames 2 [--no-loop] [--no-travel] --travel-direction radial [--reverse-travel-direction] --cycles 3 [--skip-final-gradient] --final-gradient-stops e81416 ffa500 faeb36 79c314 487de7 4b369d 70369d --final-gradient-steps 12 --final-gradient-direction vertical
+    Example: terminaltexteffects colorshift --travel-direction radial --reverse-travel-direction
     ```
 ---
 
@@ -523,7 +531,7 @@ Launches characters up the screen where they explode like fireworks and fall int
     --final-gradient-direction (diagonal, horizontal, vertical, radial)
         Direction of the final gradient across the text. (default: horizontal)
 
-    Example: terminaltexteffects fireworks [--explode-anywhere] --firework-colors 88F7E2 44D492 F5EB67 FFA15C FA233E --firework-symbol o --firework-volume 0.05 --launch-delay 45 --explode-distance 0.2 --final-gradient-stops 8A008A 00D1FF ffffff --final-gradient-steps 12 --final-gradient-direction horizontal
+    Example: terminaltexteffects fireworks --explode-anywhere --firework-symbol o
     ```
 ---
 
@@ -1212,8 +1220,7 @@ Slide characters into view from outside the terminal.
     --reverse-direction
         Reverse the direction of the characters. (default: False)
     --merge
-        Merge the character groups originating from either side of the terminal. (--reverse-direction is ignored when
-        merging) (default: False)
+        Alternate the entry side of successive groups. With --merge, --reverse-direction has no effect. (default: False)
     --movement-easing (Easing Function)
         Easing function to use for character movement. (default: in_out_quad)
     --final-gradient-stops (XTerm [0-255] OR RGB Hex [000000-ffffff]) [(XTerm [0-255] OR RGB Hex [000000-ffffff]) ...]
@@ -1227,31 +1234,32 @@ Slide characters into view from outside the terminal.
     --final-gradient-direction (diagonal, horizontal, vertical, radial)
         Direction of the final gradient across the text. (default: vertical)
 
-       Easing
-       ------
-       Note: A prefix must be added to the function name (except LINEAR).
+    Easing
+    ------
+    Note: A prefix must be added to the function name (except LINEAR).
 
-       All easing functions support the following prefixes:
-           IN_  - Ease in
-           OUT_ - Ease out
-           IN_OUT_ - Ease in and out
+    All easing functions support the following prefixes:
+        IN_  - Ease in
+        OUT_ - Ease out
+        IN_OUT_ - Ease in and out
 
-       Easing Functions
-       ----------------
-       LINEAR - Linear easing
-       SINE   - Sine easing
-       QUAD   - Quadratic easing
-       CUBIC  - Cubic easing
-       QUART  - Quartic easing
-       QUINT  - Quintic easing
-       EXPO   - Exponential easing
-       CIRC   - Circular easing
-       BACK   - Back easing
-       ELASTIC - Elastic easing
-       BOUNCE - Bounce easing
+    Easing Functions
+    ----------------
+    LINEAR - Linear easing
+    SINE   - Sine easing
+    QUAD   - Quadratic easing
+    CUBIC  - Cubic easing
+    QUART  - Quartic easing
+    QUINT  - Quintic easing
+    EXPO   - Exponential easing
+    CIRC   - Circular easing
+    BACK   - Back easing
+    ELASTIC - Elastic easing
+    BOUNCE - Bounce easing
 
-       Visit: https://easings.net/ for visualizations of the easing functions.
-    Example: terminaltexteffects slide --movement-speed 0.8 --grouping row --gap 2 [--reverse-direction] [--merge] --movement-easing IN_OUT_QUAD --final-gradient-stops 833ab4 fd1d1d fcb045 --final-gradient-steps 12 --final-gradient-frames 6 --final-gradient-direction vertical
+    Visit: https://easings.net/ for visualizations of the easing functions.
+
+    Example: terminaltexteffects slide --merge
     ```
 ---
 
@@ -1285,7 +1293,7 @@ Smoke floods the canvas colorizing any characters it crosses.
     --final-gradient-direction (diagonal, horizontal, vertical, radial)
         Direction of the final gradient across the text. (default: vertical)
 
-    Example: terminaltexteffects smoke --starting-color 7A7A7A --smoke-symbols ░ ▒ ▓ ▒ ░ --smoke-gradient-stops 242424 ffffff [--use-whole-canvas] --final-gradient-stops 8A008A 00D1FF ffffff --final-gradient-steps 12 --final-gradient-direction vertical
+    Example: terminaltexteffects smoke --use-whole-canvas --smoke-gradient-stops 242424 ffffff
     ```
 ---
 
@@ -1583,7 +1591,7 @@ Create a thunderstorm in the terminal.
     --final-gradient-direction (diagonal, horizontal, vertical, radial)
         Direction of the final gradient across the text. (default: vertical)
 
-    terminaltexteffects thunderstorm --lightning-color 68A3E8 --glowing-text-color EF5411 --text-glow-time 6 --raindrop-symbols '\\' '.' ',' --spark-symbols '*' '.' "'" --spark-glow-color ff4d00 --spark-glow-time 18 --storm-time 12 --final-gradient-stops 8A008A 00D1FF ffffff --final-gradient-steps 12 --final-gradient-frames 3 --final-gradient-direction vertical
+    Example: terminaltexteffects thunderstorm --raindrop-symbols '\' '.' ',' --storm-time 5
     ```
 ---
 

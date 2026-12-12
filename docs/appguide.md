@@ -37,20 +37,42 @@ tte [global_options] <effect_name> [effect_options]
 
 Use `-h` in place of the global options or the effect options to show the global or effect help, respectively.
 
-The example below passes the output of the `ls` command to TTE with the following options:
+### Which side do the rows enter from?
 
-* *Global* options:
-    - Wrap text that is wider than the terminal.
-    - Replace tabs with 4 spaces.
+Try [Slide](effects/slide.md) with two rows. In a POSIX shell, `printf` turns each `\n` into a line break.
 
-* *Effect* options:
-    - Use the [slide](./effects/slide.md) effect.
-    - Merge the groups.
-    - Set the movement speed to 2.
-    - Group by column.
+```bash
+printf 'Row 1 - TOP LINE\nRow 2 - BASELINE\n' | tte slide
+```
 
-```bash title="TTE argument specification example"
-ls | tte --wrap-text --tab-width 4 slide --merge --movement-speed 2 --grouping column
+Now add just `--merge`. Watch where the first row appears.
+
+```bash
+printf 'Row 1 - TOP LINE\nRow 2 - BASELINE\n' | tte slide --merge
+```
+
+| Default | With `--merge` |
+| --- | --- |
+| ![Both rows enter from the left](img/effectguide/slide_rows_demo.webp){ width="296" } | ![The top row enters from the right and the bottom row from the left](img/effectguide/slide_merge_demo.webp){ width="296" } |
+| Both rows move right → | Top row moves left ←, bottom row moves right → |
+
+With `--grouping column`, columns normally enter from the top. Adding `--merge` makes the first column
+enter from the bottom, the next from the top, and so on. Slide ignores `--reverse-direction` when merging.
+
+### Change the speed
+
+Keep the alternating rows and raise `--movement-speed` from its default of `0.8` to `2`. The letters
+reach their positions sooner.
+
+```bash
+printf 'Row 1 - TOP LINE\nRow 2 - BASELINE\n' | tte slide --merge --movement-speed 2
+```
+
+For a directory listing, use the global option `--wrap-text` before `slide` to wrap long lines.
+Tabs expand to four spaces by default. Here `--tab-width 2` changes that to two.
+
+```bash
+ls -l | tte --wrap-text --tab-width 2 slide --merge
 ```
 
 ## Shell Completion
