@@ -73,6 +73,7 @@ DEMO_OVERRIDES: dict[str, Demo] = {}
 # the same input file. Each example effect lives in its own directory under `docs/effectguide/examples/`, which is
 # loaded through `TTE_DEV_EFFECTS_DIR` so every tutorial step can keep the same command name.
 GUIDE_DEMOS: dict[str, Demo] = {
+    "first_wipe": Demo(effect="wipe", input_file=GUIDE_EXAMPLES / "first_wipe.txt"),
     "spray_goal": Demo(effect="spray", input_file=TUTORIAL_INPUT),
     "myspray_step1": Demo(effect="myspray", input_file=TUTORIAL_INPUT, effects_dir=GUIDE_EXAMPLES / "myspray_step1"),
     "myspray_step2": Demo(effect="myspray", input_file=TUTORIAL_INPUT, effects_dir=GUIDE_EXAMPLES / "myspray_step2"),

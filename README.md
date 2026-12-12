@@ -57,13 +57,20 @@ TerminalTextEffects (TTE) is a terminal visual effects engine. TTE can be instal
 
 ## Quick Start
 
+For a first animation, install the published release. For the interactive editor or image export,
+see [Installation](#installation) for the development build.
+
 ```sh
 pipx install terminaltexteffects
 ```
 
 ```sh
-echo "Hello, terminal!" | tte beams
+echo "Hello, terminal!" | tte wipe
 ```
+
+![Wipe reveals the greeting from left to right](https://raw.githubusercontent.com/ChrisBuilds/terminaltexteffects/main/docs/img/effectguide/first_wipe_demo.webp)
+
+The command plays once and leaves the greeting on screen. The preview loops.
 
 ## Requirements
 
@@ -76,6 +83,10 @@ and reporting ordinary problems. Report vulnerabilities privately through the
 route in [SECURITY.md](SECURITY.md); security fixes target the latest stable release.
 
 ## Installation
+
+For the published 0.15.0 release, use pipx, pip or uv below. For the interactive editor, recording and
+playback, or GIF and WebP export, follow the [development installation instructions](https://chrisbuilds.github.io/terminaltexteffects/installation/#installing-development-main).
+Image export needs Python 3.11 or later.
 
 <details>
 
@@ -209,11 +220,10 @@ Input can be piped or redirected through stdin, or passed with `--input-file`/`-
   See [Community effects](https://chrisbuilds.github.io/terminaltexteffects/appguide/#community-effects)
   for installation steps, and browse or share projects in
   [TTE Effect Show and Tell](https://github.com/ChrisBuilds/terminaltexteffects/discussions/categories/tte-effect-show-and-tell).
-* Compose text and preview effects interactively by running `tte` with no effect, after installing the
-  optional extra with `pipx install 'terminaltexteffects[tui]'`. See
-  [Interactive Interface](https://chrisbuilds.github.io/terminaltexteffects/tui/).
-* Record effects and replay them later with `--export` and `--play`. See
-  [Recording and playback](https://chrisbuilds.github.io/terminaltexteffects/appguide/#recording-and-playback).
+* On development `main`, install the `tui` extra and run `tte` without an effect in a terminal to
+  [compose text and preview effects](https://chrisbuilds.github.io/terminaltexteffects/tui/).
+* On development `main`, [record effects and replay them](https://chrisbuilds.github.io/terminaltexteffects/appguide/#recording-and-playback)
+  with `--export` and `--play`.
 * TTE is not a full terminal emulator, but it parses common fetch-style input including SGR colors,
   cursor movement, and carriage returns. Unsupported control sequences fail with an error rather
   than leaking into the animation.

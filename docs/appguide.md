@@ -23,8 +23,8 @@ through the `-i` argument. Pipes and redirection both pass data through standard
     tte -i path/to/file slide
     ```
 
-To edit text and preview effects interactively, run `tte` with no effect. See
-[Interactive Interface](./tui.md).
+With the [interactive interface](tui.md) installed on development `main`, run `tte` without an effect
+in a terminal to edit and preview text. On the published 0.15.0 release, name an effect or use `--random-effect`.
 
 ## Command Syntax
 
@@ -178,11 +178,9 @@ tte -i banner.txt --frame-rate 30 --export banner.webp wipe
 | `.gif` | An animation of the canvas, with the last frame held for two seconds, at up to 50 frames per second. Colors are reduced to one palette of 255. |
 | `.webp` | The same animation as a lossless animated WebP, keeping every color and frame. |
 
-Both formats are drawn with [Pillow](https://python-pillow.org), which needs Python 3.11 or later:
-
-```bash
-pip install 'terminaltexteffects[export]'
-```
+Both formats use [Pillow](https://python-pillow.org). Follow the
+[development installation instructions](installation.md#installing-development-main) with Python 3.11 or later
+and the `export`, `tui` or `all` extra. Installing Pillow alone cannot add `--export` to the 0.15.0 CLI.
 
 No other programs are needed. Text is drawn in DejaVu Sans Mono, Menlo, Consolas, or Liberation Mono,
 whichever is installed first, and symbols that font lacks come from another installed font that has them.

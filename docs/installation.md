@@ -1,23 +1,18 @@
 # Installation
 
-TerminalTextEffects can be installed as a system application, to run effects from your shell, or as a library, to
-use effects in your Python code. The core package has no third-party dependencies.
+## Choose a version
 
-## Requirements
+- **Published release (0.15.0)** requires Python 3.8 or later. Choose this for built-in effects in the
+  shell or a Python application. The core package has no third-party dependencies.
+- **[Development `main`](#installing-development-main)** requires Python 3.9.2 or later. Choose this for the
+  interactive interface, recording, playback and image export. Use Python 3.11 or later for GIF and WebP.
 
-| Version | Minimum Python |
-| --- | --- |
-| 0.15.0, the latest published release | 3.8 |
-| Development `main`, toward 0.16.0 | 3.9.2 |
-
-Effects use standard ANSI terminal sequences and work in most modern terminals. See
-[Support and Compatibility](./support.md) for platform coverage and terminal requirements.
+These guides follow development `main`, which can change between releases. Use a terminal with ANSI support.
+See [Support and Compatibility](support.md) for platform details.
 
 ## System Application
 
-When installed as an application, TerminalTextEffects can be called from the shell to produce effects on any input
-piped to standard input. Uses include running it on shell launch, aliasing commands to pass their output through
-TTE, and SSH login animations.
+Choose one method. pipx and uv keep the application in its own Python environment.
 
 === "pipx"
 
@@ -52,24 +47,18 @@ TTE, and SSH login animations.
 === "pip"
 
     ```bash
-    pip install terminaltexteffects
+    python3 -m pip install terminaltexteffects
     ```
 
-    Without pipx, run TTE through the Python module when the `tte` command is not on your `PATH`:
+    Use a virtual environment. If your shell cannot find `tte`, run the module with the same Python interpreter:
 
-    ```bash title="ls redirection"
-    ls -latr | python3 -m terminaltexteffects
+    ```sh
+    printf 'Hello, terminal!\n' | python3 -m terminaltexteffects wipe
     ```
+
+Try [your first animation](index.md#your-first-animation) to check the installation.
 
 Optionally, enable [shell completion](./appguide.md#shell-completion) for effect names and options.
-
-To compose text and preview effects interactively, install the optional `tui` extra, for example
-`pipx install 'terminaltexteffects[tui]'`. See [Interactive Interface](./tui.md).
-
-To save effects as GIF or WebP animations with `--export`, install the optional `export` extra, for example
-`pipx install 'terminaltexteffects[export]'`. See [GIF and WebP](./appguide.md#gif-and-webp).
-
-The `all` extra installs both: `pipx install 'terminaltexteffects[all]'`.
 
 [Application Usage](./appguide.md){ .md-button }
 
@@ -93,11 +82,49 @@ When installed as a library, TerminalTextEffects can be imported to produce anim
 
 ## Installing Development `main`
 
-This documentation follows development `main`, so some documented features are not yet in the published release.
-To try them, install from the repository:
+The published 0.15.0 package has no `tui`, `export` or `all` extra. To try these features, install Git and
+use one of the commands below with Python 3.11 or later. If you already have the stable app, use the fresh
+virtual environment option to keep both installations separate.
 
-```bash
-pipx install git+https://github.com/ChrisBuilds/terminaltexteffects.git
+=== "pipx"
+
+    ```sh
+    pipx install 'terminaltexteffects[all] @ git+https://github.com/ChrisBuilds/terminaltexteffects.git@main'
+    ```
+
+=== "uv"
+
+    ```sh
+    uv tool install 'terminaltexteffects[all] @ git+https://github.com/ChrisBuilds/terminaltexteffects.git@main'
+    ```
+
+=== "pip in a virtual environment"
+
+    Create and activate a new environment in your project directory.
+
+    ```sh title="macOS or Linux"
+    python3 -m venv .venv
+    source .venv/bin/activate
+    ```
+
+    ```powershell title="Windows PowerShell"
+    py -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    ```
+
+    ```sh
+    python -m pip install 'terminaltexteffects[all] @ git+https://github.com/ChrisBuilds/terminaltexteffects.git@main'
+    ```
+
+The `all` extra includes the [interactive interface](tui.md) and [GIF and WebP export](appguide.md#gif-and-webp).
+For image export alone, replace `[all]` with `[export]`. The `[tui]` extra also installs Pillow on Python 3.11
+and later. For just the core development package, including recording and playback, omit `[all]`.
+
+Run `tte -h` and look for `--tui` and `--export`. Both builds can report 0.15.0, so the version alone cannot
+distinguish them. With the extras installed, run `tte` in a terminal to open the editor or try an image export:
+
+```sh
+echo "Hello, terminal!" | tte --export hello.webp wipe
 ```
 
-Development `main` can change at any time. Use the published release for stable behavior.
+This saves the animation as `hello.webp` in the current directory. Choose a new filename to keep an existing file.

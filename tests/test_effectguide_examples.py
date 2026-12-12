@@ -102,8 +102,8 @@ def test_documented_myspray_tests_pass(tmp_path: Path) -> None:
 
 
 def test_guide_pages_show_rendered_guide_demos() -> None:
-    """Pages show only guide demos, every guide demo is shown, and each one has been rendered."""
-    pages = (PROJECT_ROOT / "docs" / "effectguide").rglob("*.md")
+    """Every guide demo appears in the docs and every referenced guide demo has been rendered."""
+    pages = (PROJECT_ROOT / "docs").rglob("*.md")
     shown = {name for page in pages for name in re.findall(r"img/effectguide/(\w+)_demo\.webp", page.read_text())}
     assert shown == set(render_demos.GUIDE_DEMOS)
     for name in shown:
