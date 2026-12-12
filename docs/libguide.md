@@ -123,7 +123,10 @@ your application no longer needs frames.
 !!! note
 
     From the command line, `tte colorshift --cycles 0` loops indefinitely, and `--repeat 0` replays any effect until
-    Ctrl+C. In the published 0.15.0 package, `--cycles` requires a positive value and `--repeat` is not available.
+    Ctrl+C. To [save a looping display](appguide.md#record-once-and-play-continuously), export a finite
+    number of cycles and loop the saved file during playback.
+
+    In the published 0.15.0 package, `--cycles` requires a positive value and `--repeat` is not available.
 
 ## Collecting Frames
 
