@@ -8,23 +8,9 @@ so the core package keeps no third-party dependencies.
 
 ## Install
 
-=== "pipx"
-
-    ```bash
-    pipx install 'terminaltexteffects[tui]'
-    ```
-
-=== "uv"
-
-    ```bash
-    uv tool install 'terminaltexteffects[tui]'
-    ```
-
-=== "pip"
-
-    ```bash
-    pip install 'terminaltexteffects[tui]'
-    ```
+Follow the [development installation instructions](installation.md#installing-development-main) with the
+`all` or `tui` extra. The published 0.15.0 package has no interactive interface. Check that `tte -h` lists
+`--tui`, then run `tte` in a terminal.
 
 ## Start
 
@@ -33,7 +19,7 @@ so the core package keeps no third-party dependencies.
 | `tte` | The interface with an empty text area. Without the extra installed, `tte` prints usage and the install command. |
 | `ls -la \| tte` or `tte -i notes.txt` | The interface with that text loaded, when no effect is named. |
 | `tte --tui` | The interface, with any piped or `-i` text loaded. Add an effect name to select it, such as `tte --tui decrypt`. |
-| `tte decrypt < notes.txt` | The effect plays as usual. Naming an effect never opens the interface. |
+| `tte decrypt < notes.txt` | The effect plays as usual. Use `--tui decrypt` to preview it in the interface. |
 
 The interface needs a terminal for output. When standard output is redirected, `tte` keeps its usual behavior and
 `tte --tui` exits with an error.

@@ -1,12 +1,29 @@
 # Intro to TTE
 
-![title_blackhole](./img/application_demos/shadow_title_blackhole.gif)
+TerminalTextEffects (TTE) animates text in your terminal. Try an effect from the command line, use it in a
+Python program, or build your own.
 
-## What is TTE?
+## Your first animation
 
-TerminalTextEffects (TTE) is a terminal visual effects engine. TTE can be installed as a system application to produce
-effects in your terminal, or as a Python library to enable effects within your Python scripts/applications. TTE
-includes a growing library of built-in effects which showcase the engine's features. These features include:
+[Install TTE](installation.md) and run this command in a terminal. It works with both the published release
+and development `main`.
+
+```sh
+echo "Hello, terminal!" | tte wipe
+```
+
+![Wipe reveals Hello, terminal! from left to right](img/effectguide/first_wipe_demo.webp){ width="296" }
+
+Watch the letters appear from left to right. The complete greeting stays on screen when the command exits.
+The preview loops so you can see the reveal again. Replace the greeting with your own text to try it.
+
+- [Run effects from the shell](appguide.md) and explore the [Effects Showroom](showroom.md).
+- [Play an effect in Python](libguide.md) or use the frames in your application.
+- [Write your own effect](effectguide/index.md) by building Spray one step at a time.
+
+## What can the engine do?
+
+![Blackhole draws the title into a vortex](./img/application_demos/shadow_title_blackhole.gif)
 
 * XTerm 256 and RGB hex color support, including colors parsed from the input text.
 * Complex character movement via Paths, Waypoints, and motion easing, with support for quadratic/cubic Bezier curves.
@@ -22,18 +39,6 @@ includes a growing library of built-in effects which showcase the engine's featu
 
 Character ordering, alternate-screen output, repeated playback, and recording are new in 0.16.0 and are not in the
 published 0.15.0 package.
-
-## Getting Started
-
-TTE can be used as a system application or as a Python library. To get started, visit the installation and usage guides below.
-
-[Installation Guide](./installation.md){ .md-button } [Application Usage](./appguide.md){ .md-button } [Library Usage](./libguide.md){ .md-button }
-
-## Effects Library
-
-TTE includes a growing library of built-in effects. Visit the showroom to see examples of each effect.
-
-[Effects Showroom](./showroom.md){ .md-button }
 
 ## Library Cookbook
 
