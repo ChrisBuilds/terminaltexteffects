@@ -44,7 +44,7 @@ class SlideConfig(BaseConfig):
         gap (int): Number of frames to wait before adding the next group of characters. Increasing this value
             creates a more staggered effect. Valid values are n >= 0.
         reverse_direction (bool): Reverse the direction of the characters.
-        merge (bool): Merge the character groups originating.
+        merge (bool): Start successive groups on opposite sides. When enabled, reverse_direction has no effect.
         movement_easing (easing.EasingFunction): Easing function to use for character movement.
         final_gradient_stops (tuple[Color, ...]): Tuple of colors for the character gradient. If only one color is
             provided, the characters will be displayed in that color.
@@ -62,12 +62,7 @@ class SlideConfig(BaseConfig):
         description=(
             "slide | Slide characters into view from outside the terminal, grouped by row, column, or diagonal."
         ),
-        epilog=(
-            f"{argutils.EASING_EPILOG} Example: terminaltexteffects slide --movement-speed 0.8 --grouping row "
-            "--gap 2 [--reverse-direction] [--merge] --movement-easing IN_OUT_QUAD "
-            "--final-gradient-stops 833ab4 fd1d1d fcb045 --final-gradient-steps 12 --final-gradient-frames 6 "
-            "--final-gradient-direction vertical"
-        ),
+        epilog=f"{argutils.EASING_EPILOG}Example: terminaltexteffects slide --merge",
     )
 
     movement_speed: float = argutils.ArgSpec(
@@ -115,10 +110,9 @@ class SlideConfig(BaseConfig):
         name="--merge",
         default=False,
         action="store_true",
-        help="Merge the character groups originating from either side of the terminal. (--reverse-direction is "
-        "ignored when merging)",
+        help="Alternate the entry side of successive groups. With --merge, --reverse-direction has no effect.",
     )  # pyright: ignore[reportAssignmentType]
-    "bool : Merge the character groups originating from either side of the terminal."
+    "bool : Start successive groups on opposite sides."
 
     movement_easing: easing.EasingFunction = argutils.ArgSpec(
         name="--movement-easing",
