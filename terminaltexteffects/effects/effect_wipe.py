@@ -42,6 +42,7 @@ class WipeConfig(BaseConfig):
             Sort values reveal characters in the exact sorted order, including spiral patterns.
         wipe_delay (int): Number of frames to wait between wipe easing steps. Increase to slow down the effect.
             Valid values are n >= 0.
+        wipe_ease (easing.EasingFunction): Controls how quickly the wipe progresses over time.
         final_gradient_stops (tuple[Color, ...]): Tuple of colors for the wipe gradient.
         final_gradient_steps (tuple[int, ...] | int): Tuple of the number of gradient steps to use. More steps will
             create a smoother and longer gradient animation. Valid values are n > 0.

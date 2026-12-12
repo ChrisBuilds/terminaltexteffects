@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import inspect
 import os
 import re
 import shutil
 import subprocess
 import sys
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
+
+from terminaltexteffects.__main__ import build_parser
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,9 +50,19 @@ def rendered_text(output: str) -> str:
     return re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", output).strip()
 
 
-def test_library_example(tmp_path: Path) -> None:
+def test_documented_config_attributes() -> None:
+    """Check the built-in effect config summaries that supply the reference attribute tables."""
+    _, effects = build_parser(include_user_effects=False)
+    for name, (_, config) in effects.items():
+        _, heading, summary = (inspect.getdoc(config) or "").partition("Attributes:")
+        if heading:
+            documented = set(re.findall(r"^    `?(\w+)`? \(", summary, re.MULTILINE))
+            options = {field.name for field in fields(config)} - {"parser_spec"}
+            assert documented == options, name
+
+
+def run_python_example(script: str, tmp_path: Path) -> str:
     """Run the exact documented library example outside the checkout with a bounded timeout."""
-    script = example((PROJECT_ROOT / "docs/libguide.md").read_text(encoding="utf-8"), "library-wipe", "python")
     result = subprocess.run(  # noqa: S603 - Run the explicitly selected repository example, no shell.
         [sys.executable, "-I", "-c", script],
         cwd=tmp_path,
@@ -60,7 +74,20 @@ def test_library_example(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert rendered_text(result.stdout) == "Hi", result.stdout
+    return result.stdout
+
+
+def test_library_example(tmp_path: Path) -> None:
+    """The Wipe example ends with the full input."""
+    script = example((PROJECT_ROOT / "docs/libguide.md").read_text(encoding="utf-8"), "library-wipe", "python")
+    assert rendered_text(run_python_example(script, tmp_path)) == "Hi"
+
+
+def test_spray_speed_example(tmp_path: Path) -> None:
+    """The two documented speed ranges produce the pictured frames."""
+    source = (PROJECT_ROOT / "docs/effects/spray.md").read_text(encoding="utf-8")
+    script = example(source, "spray-speed", "python")
+    assert run_python_example(script, tmp_path) == example(source, "spray-frames", "text")
 
 
 def test_cli_example(tmp_path: Path) -> None:

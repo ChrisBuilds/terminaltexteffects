@@ -43,7 +43,8 @@ class SprayConfig(BaseConfig):
             spray origin. Valid values are n, ne, e, se, s, sw, w, nw, center.
         spray_volume (float): Number of characters to spray per tick as a percent of the total number of characters.
             Valid values are 0 < n <= 1.
-        movement_speed (tuple[float, float]): Movement speed of the characters. Valid values are n > 0.
+        movement_speed_range (tuple[float, float]): Minimum and maximum speed. Each character draws a
+            speed from this range. Use two positive values in ascending order or repeat one for a fixed speed.
         movement_easing (easing.EasingFunction): Easing function to use for character movement.
         final_gradient_stops (tuple[Color, ...]): Tuple of colors for the final color gradient. If only one color
             is provided, the characters will be displayed in that color.

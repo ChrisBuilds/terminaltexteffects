@@ -42,19 +42,19 @@ class RingsConfig(BaseConfig):
 
     Attributes:
         ring_colors (tuple[Color, ...]): Tuple of colors for the rings.
-        `ring_gap` (float): Distance between rings as a fraction of the smallest canvas dimension. "
-            "Valid values are 0 < n <= 1.
+        ring_gap (float): Distance between rings as a fraction of the smallest canvas dimension.
+            Valid values are 0 < n <= 1.
         spin_duration (int): Number of frames for each cycle of the spin phase. Valid values are n >= 0.
-        spin_speed (tuple[float, float]): Range of speeds for the rotation of the rings. The speed is randomly "
-            "selected from this range for each ring. Valid values are n > 0.
-        `disperse_duration` (int): Number of frames to hold the dispersed state between spinning cycles. "
-            "Valid values are n >= 0; 0 adds no hold.
-        spin_disperse_cycles (int): Number of times the animation will cycle between spinning rings and "
-            "dispersed characters. Valid values are n > 0.
-        final_gradient_stops (tuple[Color, ...]): Tuple of colors for the final color gradient. If only one color "
-            "is provided, the characters will be displayed in that color.
-        final_gradient_steps (tuple[int, ...] | int): Number of gradient steps to use. More steps will create a "
-            "smoother and longer gradient animation.
+        spin_speed (tuple[float, float]): Range of speeds for the rotation of the rings. The speed is randomly
+            selected from this range for each ring. Valid values are n > 0.
+        disperse_duration (int): Number of frames to hold the dispersed state between spinning cycles.
+            Valid values are n >= 0. Zero adds no hold.
+        spin_disperse_cycles (int): Number of times the animation will cycle between spinning rings and
+            dispersed characters. Valid values are n > 0.
+        final_gradient_stops (tuple[Color, ...]): Tuple of colors for the final color gradient. If only one color
+            is provided, the characters will be displayed in that color.
+        final_gradient_steps (tuple[int, ...] | int): Number of gradient steps to use. More steps will create a
+            smoother and longer gradient animation.
         final_gradient_direction (Gradient.Direction): Direction of the final gradient.
 
     """

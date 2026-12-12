@@ -50,7 +50,7 @@ class BouncyBallsConfig(BaseConfig):
         ball_delay (int): Number of frames between ball drops, increase to reduce ball drop rate.
             Valid values are n >= 0. A value of 0 removes the delay between drop batches.
         movement_speed (float): Movement speed of the characters.  Valid values are n > 0.
-        easing (easing.EasingFunction): Easing function to use for character movement.
+        movement_easing (easing.EasingFunction): Easing function to use for character movement.
 
     """
 

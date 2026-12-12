@@ -43,7 +43,8 @@ class PourConfig(BaseConfig):
         pour_direction (str): Direction the text will pour. Valid values are "up", "down", "left", and "right".
         pour_speed (int): Number of characters poured in per tick. Increase to speed up the effect. "
             "Valid values are n > 0.
-        movement_speed (float): Movement speed of the characters. Valid values are n > 0.
+        movement_speed_range (tuple[float, float]): Minimum and maximum speed. Each character draws a
+            speed from this range. Use two positive values in ascending order or repeat one for a fixed speed.
         gap (int): Number of frames to wait between each character in the pour effect. Increase to slow down effect "
             "and create a more defined back and forth motion. Valid values are n >= 0.
         starting_color (Color): Color of the characters before the gradient starts.
@@ -54,7 +55,7 @@ class PourConfig(BaseConfig):
         final_gradient_frames (int): Number of frames to display each gradient step. Increase to slow down the "
             "gradient animation.
         final_gradient_direction (Gradient.Direction): Direction of the final gradient.
-        easing (easing.EasingFunction): Easing function to use for character movement.
+        movement_easing (easing.EasingFunction): Easing function to use for character movement.
 
     """
 
