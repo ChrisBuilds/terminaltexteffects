@@ -161,26 +161,67 @@ tte -i banner.txt --repeat 0 --random-effect --hold 5 --alt-screen
 
     Recording and playback are available on development `main` and are not in the published 0.15.0 package.
 
-Use `--export FILE` to render an effect once and save its frames, then `--play` to replay them without
-running the effect again. Playback uses far less CPU than rendering, which suits screensavers, background
-displays, and slower hardware that cannot render an effect at full frame rate. Recordings use the `.tterec`
-extension.
+Use `--export FILE` to save an effect's frames in a `.tterec` file. Use `--play` to display those frames
+without running the effect again. This saves CPU when you want to show the same animation repeatedly.
 
-```bash title="Record an effect, then play it until Ctrl+C"
-tte -i banner.txt --export banner.tterec --canvas-width 0 --canvas-height 0 matrix
-tte --play banner.tterec --repeat 0
+!!! warning "Record a finite effect"
+
+    Export needs a last frame. An [infinitely looping effect](libguide.md#infinitely-looping-effects)
+    such as `colorshift --cycles 0` keeps writing temporary data and can fill your disk. Even
+    `--repeat 1` waits for that first run to finish. Press Ctrl+C to cancel an accidental export.
+
+### Record once and play continuously
+
+In a POSIX shell, record three color cycles. Choose a new filename if you want to keep an existing recording.
+
+```bash
+printf 'Hello!\n' | tte --export hello.tterec colorshift --cycles 3
 ```
+
+When the summary appears, the file is ready. Play it until you press Ctrl+C.
+
+```bash
+tte --play hello.tterec --repeat 0
+```
+
+```text
+Record   [cycle 1 → cycle 2 → cycle 3 → final gradient] → save file
+Replay   [whole file] → [whole file] → [whole file] → … until Ctrl+C
+
+With an infinite source
+Record    cycle 1 → cycle 2 → cycle 3 → …                no last frame
+```
+
+ColorShift's `--cycles` controls the animation **inside** the file. Playback's `--repeat` starts the
+**whole file** again, including the final gradient. Replaying it leaves the file size unchanged.
 
 ### Recording
 
-Recording renders frames as fast as possible and shows nothing; it prints a one-line summary to standard
-error when it finishes. `--frame-rate` must be greater than `0` and becomes the playback rate. Effect
-phases measured in seconds, such as `matrix --rain-time` and `thunderstorm --storm-time`, last the same
-number of frames as they would live, so a recording plays for the intended length. Random choices are
-captured as they occur; pass `--seed` to make a recording reproducible. `--repeat COUNT` and
-`--random-effect` record a sequence of playbacks into one file; `--repeat 0` is not accepted when recording.
-An interrupted or failed recording leaves no partial file, and an existing file at the path is replaced only
-when recording completes.
+Export renders as fast as possible without showing the animation. It prints a summary to standard error
+when it finishes. An interrupted or failed recording leaves no partial file. TTE replaces an existing
+file at the destination only when recording completes.
+
+| Option | During export | During playback |
+| --- | --- | --- |
+| `--repeat` | A positive count records that many runs in one file. TTE rejects `0`. | Repeat the file or directory. Use `0` to loop until Ctrl+C. |
+| `--frame-rate` | Set the target playback rate. TTE rejects `0`. | Override the saved rate. Use `0` to play as fast as possible. |
+| `--hold` | Rejected | Pause on the last frame of each recording. |
+| `--alt-screen` | Rejected | Restore the original screen when playback ends. |
+
+You can combine `--random-effect` with a positive `--repeat` count to record a sequence of effects.
+With the same input, settings and TTE version, `--seed` lets you repeat random choices when recording.
+Playback reads the saved frames, so you don't need the seed to see the same animation again.
+
+#### How timing works
+
+Live effects measure elapsed time. If the terminal can't keep up, a timed phase such as Matrix's
+`--rain-time` can show fewer frames than the recording. A seed can't control how fast the terminal draws.
+
+During export, TTE advances a simulated clock by one frame interval per frame. At 30 FPS, 30 frames
+advance that clock by one second, however long they take to render. Playing at the saved rate preserves
+the intended timing. Overriding playback to 15 FPS makes those same 30 frames last two seconds.
+
+#### Canvas and colors
 
 A recording stores only the canvas. Canvas size, text anchoring, and color options such as `--xterm-colors`
 and `--no-color` are fixed when recording. Set `--canvas-width` and `--canvas-height` explicitly, or use `0`
@@ -192,7 +233,7 @@ When `FILE` ends in `.gif` or `.webp`, `--export` renders the effect the same wa
 animation of the canvas instead of writing a recording. Any other extension writes a `.tterec` recording.
 
 ```bash title="Record an effect as an animated WebP"
-tte -i banner.txt --frame-rate 30 --export banner.webp wipe
+printf 'Hello!\n' | tte --frame-rate 30 --export hello.webp wipe
 ```
 
 | Extension | What you get |
@@ -218,18 +259,15 @@ redirected, only whole lines are written. An interrupted or failed conversion le
 
 `--play PATH` takes a recording file or a directory. For a directory, every top-level `.tterec` file plays
 in filename order; other files and subdirectories are ignored. No effect name or input is needed, and
-standard input is not read. Playback options:
+standard input is not read. The [recording table](#recording) compares export and playback options.
 
-- `--repeat COUNT` repeats the file or directory (`0` repeats until Ctrl+C).
-- `--frame-rate` overrides the recorded frame rate; `0` plays as fast as possible.
-- `--hold SECONDS` keeps the last frame of each recording on screen before the next recording, repeat, or exit,
-  including after the final recording (0 to 86400 seconds). Recordings without frames are not held.
+- `--hold SECONDS` pauses for 0 to 86400 seconds, including before the final exit. Empty recordings have no hold.
 - `--shuffle` plays a directory in random order, reshuffled each repeat; `--seed` makes the order repeatable.
 - `--alt-screen` plays in the terminal's alternate screen and restores the original screen and scrollback when
   playback ends, as it does for live effects.
 - `--anchor-canvas` positions the recording in the terminal. Recordings of different sizes in one directory
   share a canvas sized to the largest, each anchored within it.
-- `--seed`, `--reuse-canvas`, `--no-eol`, and `--no-restore-cursor` work as they do for live effects.
+- `--reuse-canvas`, `--no-eol`, and `--no-restore-cursor` work as they do for live effects.
 
 ```bash title="Background display from a directory of recordings"
 tte --play ~/recordings --repeat 0 --shuffle --hold 5 --alt-screen
