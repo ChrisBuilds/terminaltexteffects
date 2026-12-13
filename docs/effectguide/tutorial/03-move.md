@@ -7,6 +7,9 @@ land in their place in the text. In this step each character gets a path from th
 
 ## Update the module
 
+Find `set_coordinate` and `new_waypoint`. The first sets the starting point and the second sets the
+destination. Predict which edge the letters will leave when the origin is `"e"`.
+
 Replace `myspray.py` with this version:
 
 ```python title="myspray.py" hl_lines="11 44-66"
@@ -42,7 +45,7 @@ it stays active and moves each tick until it reaches home. The effect ends when 
 ## Run it
 
 ```bash
-tte --input-file tutorial_input.txt myspray
+tte --seed 1 --input-file tutorial_input.txt myspray
 ```
 
 Characters stream out from the right edge, spread across the text, and settle into place:
@@ -51,6 +54,9 @@ Characters stream out from the right edge, spread across the text, and settle in
 
 Moving characters cross characters that have already landed. Every character is on layer 0, so where two overlap, the
 one with the higher `character_id` is drawn on top, and a flying character can disappear behind a settled one.
+
+**Try it.** Change `spray_origin_map["e"]` to `spray_origin_map["w"]`. The letters should
+now arrive from the left while the finished text stays in the same place.
 
 ## Next step
 

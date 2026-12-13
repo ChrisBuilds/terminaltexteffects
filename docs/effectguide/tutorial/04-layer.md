@@ -1,11 +1,33 @@
 # Step 4: Layer
 
-At the end of step 3, every character was on layer 0, so a flying character could be hidden behind one that had already
-landed. In this step two events keep moving characters in front: one raises a character to layer 1 when its path
-starts, and the other lowers it back to layer 0 when it lands.
+When two letters share a cell, the terminal can show only one. In this step you'll use two path
+events to control which letter appears as characters fly across the text.
 
 **Engine chapters used:** [Characters](../engine/characters.md#visibility-activity-and-layers),
 [Events](../engine/events.md).
+
+## Predict the overlap
+
+In frame 18 of the Step 3 demo, a moving `e` (ID 119) crosses a settled `n`
+(ID 125) in column 43 of the bottom row. Which letter wins if both are on layer 0? What if you
+raise only the moving letter?
+
+The same five cells are shown twice below. The center column is the collision. Dots mark empty cells.
+The moving letter is traveling left toward column 37.
+
+```text
+Column                     41  42  43  44  45
+                                    ↓
+Step 3   both on layer 0    ·   ·   n   ·   ·
+
+Step 4   moving, layer 1    ·   ·   e   ·   ·
+         settled, layer 0   ·   ·   n   ·   ·
+         visible result     ·   ·   e   ·   ·
+```
+
+On the same layer the higher ID wins, so you see `n` in Step 3. In Step 4 layer 1 wins, so you see
+`e`. Once it passes, the `n` is visible again. The close-up uses the tutorial text and seed 1,
+as in the two demos. Look for the two `SET_LAYER` actions in the listing.
 
 ## Update the module
 
@@ -35,13 +57,17 @@ Spray effect, and because the second event, lowering the layer on landing, has n
 ## Run it
 
 ```bash
-tte --input-file tutorial_input.txt myspray
+tte --seed 1 --input-file tutorial_input.txt myspray
 ```
 
 The animation looks like step 3, except that flying characters now always pass in front of characters that have
 already landed:
 
 ![MySpray after step 4: flying characters pass in front of landed ones](../../img/effectguide/myspray_step4_demo.webp)
+
+**Try it.** Run `tte --seed 1 --frame-rate 5 --input-file tutorial_input.txt myspray`.
+Change only the `PATH_ACTIVATED` target from `1` to `0` and run it again with the same seed.
+The moving letter now disappears behind the settled one. Restore the target to `1`.
 
 ## Next step
 

@@ -1,5 +1,8 @@
 # Particles
 
+Before running the examples, [set up the project](../../index.md#set-up-a-project) and save
+[`concept_input.txt`](../../index.md#shared-example-input).
+
 Sparks, smoke, debris, and rain aren't part of the input text. Effects draw them with **particles**: extra characters
 that appear, play a short animation, and disappear, often many times over. [`ParticlePool`](../../../engine/particles.md)
 creates these characters and reuses them, so an effect can emit thousands of particles while only a few dozen exist at

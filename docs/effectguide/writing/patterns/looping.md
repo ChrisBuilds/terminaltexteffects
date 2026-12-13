@@ -1,5 +1,8 @@
 # Looping and infinite effects
 
+Before running the examples, [set up the project](../../index.md#set-up-a-project) and save
+[`concept_input.txt`](../../index.md#shared-example-input).
+
 Some effects play a cycle that repeats: a color wave, a pulse, a rotation. They usually let the user choose how many
 cycles to play, and treat `0` as "forever". This page shows how to count cycles, how to end a looping effect cleanly,
 and what an infinite effect means for the people running it. Built-in effects with this option include ColorShift,
@@ -9,11 +12,12 @@ whose `--cycles 0` loops until interrupted.
 
 Wave gives every character a looping scene that cycles through a looping gradient. Each character starts at a
 different point in the cycle, offset by its column, so a band of color sweeps across the text from right to left.
-After the last cycle, every character settles to a final color. Save it as `wave.py` in your community effects
-directory:
+After the last cycle, every character settles to a final color. Save it as `guide_wave.py` in your community effects
+directory. Python already has a module called `wave`, so TTE would skip a file named `wave.py`.
+The command is still `wave`, as declared by `get_effect_resources()`.
 
-```python title="wave.py"
---8<-- "docs/effectguide/examples/wave/wave.py"
+```python title="guide_wave.py"
+--8<-- "docs/effectguide/examples/wave/guide_wave.py"
 ```
 
 ```bash

@@ -7,6 +7,9 @@ random order, a few per frame. In this step you add that timing, before any char
 
 ## Update the module
 
+Find `self.pending_chars.pop()` in `__next__`. Each call takes a character out of the queue.
+With this input, expect one more letter to appear per frame.
+
 Replace `myspray.py` with this version:
 
 ```python title="myspray.py" hl_lines="8 11 40-48 50-60"
@@ -49,6 +52,9 @@ The characters appear one at a time in a random order until the text is complete
 ![MySpray after step 2: characters appear one at a time in random order](../../img/effectguide/myspray_step2_demo.webp)
 
 The order is random, so each run fills in differently.
+
+**Try it.** Temporarily set `self._volume = 10`. The text should appear in larger, uneven batches.
+Why doesn't every frame release ten characters? Look at the call to `random.randint`.
 
 ## Next step
 
