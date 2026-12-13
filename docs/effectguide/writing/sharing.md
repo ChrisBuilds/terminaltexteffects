@@ -29,13 +29,10 @@ Put the module in a public repository or Gist, with:
 | A license | So people know how they may use and change it. |
 | Maintenance status | Whether you plan to update it for new TTE releases. |
 
-The install steps can be as short as this, with your file and command names:
-
-```bash
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects"
-cp myspray.py "${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects/"
-tte myspray -h
-```
+Before any copy command, tell readers to review the file and its dependencies outside the
+effects directory. TTE can run top-level Python during discovery or an interactive reload,
+before anyone selects the effect. Link to the [installation and removal instructions](../../appguide.md#installing-a-community-effect)
+and give the exact file and command names for your effect.
 
 ## Where to share it
 

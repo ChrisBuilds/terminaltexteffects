@@ -315,56 +315,77 @@ screenfetch -N | tte slide --merge
 
 ## Community Effects
 
-TTE 0.15.0 and later can load community effect modules without installing them into the TTE package. TTE
-discovers custom effect modules in `${XDG_CONFIG_HOME}/terminaltexteffects/effects`, or in
-`~/.config/terminaltexteffects/effects` when `XDG_CONFIG_HOME` is unset, empty, or a relative path. Any `.py`
-file in that directory that provides `get_effect_resources()` registers an effect command alongside the built-in
-effects.
+A community effect is a Python file supplied by another author. TTE 0.15.0 and later can
+load it from your configuration directory alongside the built-in effects.
 
 ### Installing a Community Effect
 
-Download or clone the effect author's source, then place the flat effect `.py` module in the effects directory.
-On macOS and Linux, for example:
+!!! warning "Review the code before you copy it"
+
+    Download the file **outside** the effects directory. Read the source and check its
+    dependencies. Only install code you trust to run with your account’s permissions.
+
+    During [discovery](effectguide/engine/loading.md#when-python-runs), TTE imports Python
+    files to find effect commands. Python runs top-level statements in the file right away.
+    For example, a `print()` outside any function can run even for `tte -h` or a built-in effect.
+    An [open interactive interface](tui.md#developing-effects)
+    can import a new or edited file as soon as it detects the change, before you select it.
+
+Check the author's supported TTE version, license and installation notes. Install any required
+packages in the same Python environment as TTE. Close any open TTE interface before copying files.
+
+TTE looks in `$XDG_CONFIG_HOME/terminaltexteffects/effects` or, with the variable unset,
+`~/.config/terminaltexteffects/effects`. Use an absolute `XDG_CONFIG_HOME` or unset it before
+following these macOS and Linux commands. Replace `path/to/community_effect.py` with the
+reviewed file's path. Check that its name is free in the destination directory.
 
 ```bash title="Install a community effect module"
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects"
-cp path/to/community_effect.py "${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects/"
+effects_dir="${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects"
+mkdir -p "$effects_dir"
+cp -i path/to/community_effect.py "$effects_dir/"
 ```
 
-These commands use `XDG_CONFIG_HOME` as written. If it is set to a relative path, unset it or set it to an
-absolute directory before running them; TTE ignores relative values and searches `~/.config` instead.
-
-Install any dependencies listed by the author into the same Python environment as TTE. The module
-must expose `get_effect_resources()` and use APIs supported by the TTE version you have installed.
-Check the author's stated supported TTE version, license, and installation notes before running it;
-external effect modules execute as Python code in your environment. Then inspect its options and run it
-like a built-in effect:
+The file must define `get_effect_resources()` to register a command. Replace `community-effect`
+below with the command name supplied by the author. It can differ from the file name.
 
 ```bash title="Inspect and run a community effect"
 tte community-effect -h
 printf 'Hello!\n' | tte community-effect
 ```
 
-Replace `community-effect` with the effect command name documented by its author. The effect remains hosted and
-maintained by its author.
-
 ### Loading Behavior
 
-If a custom effect module fails to import or register, TTE prints a warning naming the file to standard
-error, skips that module, and keeps the built-in effects and other valid custom effects available.
-Each module is imported under its file name, so custom effect modules can import themselves and earlier-loaded
-sibling files by name. A file named like a standard-library or installed module, such as `random.py`, is skipped
-with a warning instead of replacing that module; rename the file to load it.
+On development `main`, if a community module fails to import or register, the CLI prints a
+warning naming the file, skips it and continues. A warning cannot undo code that already ran.
+TTE also skips names that conflict with installed modules, such as `random.py`. See
+[community module names](effectguide/engine/loading.md#community-effects) for details.
 
-!!! warning "Differences in 0.15.0"
+In **0.15.0**, a failed import or registration can prevent even `tte -h` from starting.
+A file can also replace an installed module of the same name during that run.
 
-    The skip-with-warning protections are available on development `main` and are not in the published 0.15.0
-    package. In 0.15.0:
+### Remove an effect or recover startup
 
-    - A custom effect module that fails to import or register stops `tte` from starting. Remove it from the effects
-      directory to restore the built-in effects.
-    - A module named like an installed module can replace it.
-    - An empty `XDG_CONFIG_HOME` does not fall back to `~/.config`, so unset an empty value.
+1. Close the interactive interface. Find the `.py` file named in the warning or traceback.
+   You can do this in a file manager even when TTE cannot start.
+2. Move the file out of the effects directory or change its extension from `.py` to
+   `.py.disabled`. This keeps a copy that TTE will skip.
+3. Run `tte -h` again. The removed command should be gone. If another file fails, check
+   the new error for its name.
+
+For example, to disable the file installed above on macOS or Linux, substitute its actual file name.
+
+```bash title="Disable a community effect without deleting it"
+effects_dir="${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects"
+mv -i "$effects_dir/community_effect.py" "$effects_dir/community_effect.py.disabled"
+tte -h
+```
+
+!!! note "If you cannot find the file"
+
+    Development `main` uses `~/.config` when `XDG_CONFIG_HOME` is empty or relative.
+    Version 0.15.0 uses the value as written. From the directory where startup failed,
+    look under `terminaltexteffects/effects` for an empty value or under
+    `<relative-path>/terminaltexteffects/effects` for a relative one.
 
 ### Sharing Effects
 
