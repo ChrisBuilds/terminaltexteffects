@@ -232,19 +232,22 @@ For all options and more examples, view the [Application Usage Guide](https://ch
 
 ### Library Quickstart
 
-All effects are iterators which return a string representing the current frame. Basic usage is as simple as importing the effect, instantiating it with the input text, and iterating over the effect.
+An effect is iterable. Each pass over it starts a new animation and yields one string per frame.
+Set `frame_rate` to zero before iteration if your application controls the timing.
 
 ```python
 from terminaltexteffects.effects import Rain
 
 effect = Rain("your text here")
 
-for frame in effect:
-    # do something with the string
-    ...
+effect.terminal_config.frame_rate = 0
+frames = iter(effect)
+first_frame = next(frames)
+# Keep frames and call next(frames) again when your application is ready.
 ```
 
-To let TTE handle terminal setup/teardown, cursor positioning, and animation frame rate, use the `terminal_output()` context manager.
+For live playback, the iterator paces the frames. The `terminal_output()` context manager prepares and
+restores the terminal, and `terminal.print(frame)` positions the cursor before writing each frame.
 
 ```python
 from terminaltexteffects.effects import Rain

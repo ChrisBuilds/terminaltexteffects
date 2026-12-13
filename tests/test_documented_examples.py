@@ -80,7 +80,29 @@ def run_python_example(script: str, tmp_path: Path) -> str:
 def test_library_example(tmp_path: Path) -> None:
     """The Wipe example ends with the full input."""
     script = example((PROJECT_ROOT / "docs/libguide.md").read_text(encoding="utf-8"), "library-wipe", "python")
-    assert rendered_text(run_python_example(script, tmp_path)) == "Hi"
+    script += """
+assert all(len(frame) == 2 and "\\x1b" not in frame for frame in frames)
+assert frames[-1] == "Hi"
+"""
+    assert run_python_example(script, tmp_path) == "Hi\n"
+
+
+def test_bounded_colorshift_example(tmp_path: Path) -> None:
+    """Check the numbered snapshots and resume the same iterator after the recipe stops."""
+    source = (PROJECT_ROOT / "docs/cookbook.md").read_text(encoding="utf-8")
+    script = example(source, "bounded-colorshift", "python")
+    script += """
+reference = iter(effect)
+for _ in range(3):
+    next(reference)
+assert next(frames) == next(reference)
+"""
+    output = run_python_example(script, tmp_path)
+    assert rendered_text(output) == "1\nHi\n12\n2\nHi\n12\n3\nHi\n12"
+    rows = output.splitlines()
+    for index, rgb in enumerate(("255;204;102", "162;212;178", "68;221;255")):
+        for row in rows[index * 3 + 1 : index * 3 + 3]:
+            assert f"\x1b[38;2;{rgb}m" in row
 
 
 def test_spray_speed_example(tmp_path: Path) -> None:

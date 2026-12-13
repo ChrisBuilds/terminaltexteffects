@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 276" width="540" role="img" aria-labelledby="title desc">
+  <title id="title">Three calls to next on the same ColorShift iterator</title>
+  <desc id="desc">Each frame shows Hi above 12. Gold changes to green. The caller pauses after frame 2 and resumes in cyan at frame 3.</desc>
+  <rect width="360" height="276" rx="12" fill="#102033"/>
+  <g font-family="sans-serif" font-size="14" fill="#dce9fa" font-weight="bold">
+    <text x="16" y="26">Caller</text>
+    <text x="179" y="26">Rows</text>
+    <text x="267" y="26">Color</text>
+  </g>
+  <path stroke="#486078" d="M16 36H344 M16 101H344"/>
+  <g font-family="monospace" font-size="14" fill="#fff">
+    <text x="16" y="74">1  next(frames)</text>
+    <text x="16" y="139">2  next(frames)</text>
+    <text x="16" y="242">3  next(frames)</text>
+    <g fill="#ffcc66">
+      <text x="183" y="65" font-size="21">Hi<tspan x="183" dy="23">12</tspan></text>
+      <text x="267" y="74">#ffcc66</text>
+    </g>
+    <g fill="#a2d4b2">
+      <text x="183" y="130" font-size="21">Hi<tspan x="183" dy="23">12</tspan></text>
+      <text x="267" y="139">#a2d4b2</text>
+    </g>
+    <g fill="#44ddff">
+      <text x="183" y="233" font-size="21">Hi<tspan x="183" dy="23">12</tspan></text>
+      <text x="267" y="242">#44ddff</text>
+    </g>
+  </g>
+  <rect y="167" width="360" height="36" fill="#28445e"/>
+  <text x="180" y="190" text-anchor="middle" font-family="sans-serif" font-size="14" fill="white">Pause after 2   ·   Resume with 3 ↓</text>
+</svg>
