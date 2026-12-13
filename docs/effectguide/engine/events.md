@@ -31,8 +31,8 @@ Several actions can be registered for the same event; they run in the order you 
 | Event | Fires when | Caller |
 | --- | --- | --- |
 | `PATH_ACTIVATED` | A path is activated. | `Path` |
-| `SEGMENT_ENTERED` | The character starts the segment that ends at a waypoint. | `Waypoint` |
-| `SEGMENT_EXITED` | The character reaches a waypoint. | `Waypoint` |
+| `SEGMENT_ENTERED` | A step first selects or crosses this segment. | `Waypoint` |
+| `SEGMENT_EXITED` | Progress passes the segment end, or the final step closes an entered final segment. | `Waypoint` |
 | `PATH_HOLDING` | The character reaches the end of a path with `hold_time`, before holding. | `Path` |
 | `PATH_COMPLETE` | A path finishes, after any hold. | `Path` |
 | `SCENE_ACTIVATED` | A scene is activated. | `Scene` |
@@ -45,7 +45,69 @@ Activation events fire **immediately** when the path or scene is activated, even
 character isn't active yet. Register events for a path or scene before you activate it, or the activation event is
 already over.
 
-Segment events fire once per traversal of the segment. A looping path fires them again on each loop.
+## Segment callback timing
+
+Consider a linear path from column 1 through 3 to 5. Each segment is named here by the
+column of its **ending waypoint**. When the character lands on 3, has the first exit
+callback already run?
+
+![Columns 1 to 5 at two speeds. The character reaches 3 on tick 2, exits the first segment on tick 3 and finishes at 5. Speed 10 has no segment callbacks.](../../img/effectguide/segment-ticks.svg)
+
+The dot shows the column **after** the tick. The ring marks `motion.current_coord.column`
+**during** a segment callback. Follow the rings at speed 1.
+
+1. Tick 1 enters the segment ending at 3. The callback sees 1, then the character moves to 2.
+2. Tick 2 lands exactly on 3. Equality still belongs to the first segment.
+3. Tick 3 passes that boundary. Exit 3 and enter 5 both see 3 before the move to 4.
+4. Tick 4 moves to 5. The final exit sees 5, followed by `PATH_COMPLETE` at 5.
+
+At speed 10, [duration rounding](motion.md#speed-and-duration) gives zero steps. Tick 1
+sets the final coordinate and fires `PATH_COMPLETE` at 5. Neither segment was entered,
+so neither fires an exit.
+
+Each segment can fire each event **at most once** per path activation. A single step can
+cross a whole segment, firing both callbacks before the coordinate changes. An overshoot
+can even trigger the final exit early. The last tick only supplies a missing final exit if
+that segment was entered. Reactivating a path resets these flags.
+
+For a reliable arrival action, [chain separate paths](motion.md#sequences-of-paths)
+and listen for `PATH_COMPLETE` on the desired leg. Completion follows any hold.
+
+### Trace both speeds
+
+Run this Python example to compare the callbacks with the end of each tick. It advances one
+character directly, so it needs no display loop. In `SEGMENT_EXITED 3 at 3`, the first
+number names the waypoint and the second is the column seen by the callback.
+
+<!-- tte-example: segment-trace -->
+```python
+from terminaltexteffects import Action, Coord, Event, EventHandler, Terminal
+
+
+def log(character, label):
+    print(label, character.motion.current_coord.column)
+
+
+for speed in (1, 10):
+    character = Terminal("X").get_characters()[0]
+    path = character.motion.new_path(speed=speed)
+    for column in (3, 5):
+        waypoint = path.new_waypoint(Coord(column, 1))
+        for event in (Event.SEGMENT_ENTERED, Event.SEGMENT_EXITED):
+            character.event_handler.register_event(
+                event, waypoint, Action.CALLBACK,
+                EventHandler.Callback(log, f"{event.name} {column} at"),
+            )
+    character.event_handler.register_event(
+        Event.PATH_COMPLETE, path, Action.CALLBACK,
+        EventHandler.Callback(log, "PATH_COMPLETE at"),
+    )
+    character.motion.activate_path(path)
+    print("speed", speed, "steps", path.max_steps)
+    for tick in range(1, max(1, path.max_steps) + 1):
+        character.tick()
+        print("end tick", tick, "at", character.motion.current_coord.column)
+```
 
 ## Actions
 
