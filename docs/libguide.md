@@ -2,13 +2,11 @@
 
 ## Playing Effect Animations
 
-All effects are iterators which return a string representing the current frame. Basic usage is as simple as importing
-the effect, instantiating it with the input text, and iterating over the effect. Effects include a helpful context
-manager
-([effect.terminal_output()](./engine/baseeffect.md#terminaltexteffects.engine.base_effect.BaseEffect.terminal_output))
-to handle terminal setup/teardown and cursor positioning.
-
-The following example plays the [Slide](./effects/slide.md) effect animation using the [effect.terminal_output()](./engine/baseeffect.md#terminaltexteffects.engine.base_effect.BaseEffect.terminal_output) context manager.
+A `for` loop over an effect gives you one frame at a time. To play [Slide](./effects/slide.md) in
+a terminal, open [`effect.terminal_output()`](./engine/baseeffect.md#terminaltexteffects.engine.base_effect.BaseEffect.terminal_output)
+before the loop. It prepares the canvas and restores the terminal when you leave the block.
+On each pass, `terminal.print(frame)` moves the cursor back to the top of the canvas and writes
+the new frame over the previous one.
 
 === "Syntax"
 
@@ -32,21 +30,32 @@ The following example plays the [Slide](./effects/slide.md) effect animation usi
 
 ## Effects are Iterable
 
-If you want to handle the output yourself, such as sending the frames to a TUI or GUI, simply iterate over the effect without the context manager.
+An effect is **iterable**. Each `iter(effect)` creates a fresh **iterator** with its own animation
+state. A `for frame in effect` loop does this for you. To pause between frames, keep the iterator
+and ask it for the next frame when your application is ready.
 
 ```python
-from terminaltexteffects.effects.effect_slide import Slide
+from terminaltexteffects.effects import Slide
 
-text = ("EXAMPLE" * 10 + "\n") * 10
-
-effect = Slide(text)
-effect.effect_config.merge = True # (1)
-for frame in effect:
-    ...  # frame is a string; send it to your own output
+effect = Slide("Hello")
+effect.terminal_config.frame_rate = 0
+frames = iter(effect)
+first = next(frames)
+second = next(frames)
+restart = iter(effect)
+another_first = next(restart)
 ```
 
-1. Use the `effect_config` attribute to modify the effect configuration. Setting `merge` to `True` on the Slide effect causes the text to slide
-in from alternating sides of the terminal.
+The next call to `next(frames)` still gives you frame 3. A new run can look different if the
+effect uses randomness. When a finite effect finishes, `next(frames)` raises `StopIteration`.
+Use `next(frames, None)` to get `None` instead, or let a `for` loop handle the end.
+
+Each frame is a string of rows joined by `\n`, from top to bottom. Spaces preserve the layout.
+The string can contain ANSI styling such as foreground colors. TTE adds cursor movement when
+`terminal.print(frame)` writes to the terminal. If you supply your own display, split the frame
+into rows with `frame.split("\n")` and decide how to handle styling and redraw the rows.
+
+See [three calls to the same iterator](cookbook.md#take-three-frames) for a working example.
 
 ## Configuring Effects
 
@@ -107,8 +116,10 @@ effect.terminal_config.ignore_terminal_dimensions = True
 
 ### Frame Rate
 
-TTE sets a default target frame rate of 60 FPS. To configure this within your scripts, access the
-`effect.terminal_config.frame_rate` attribute. Set this attribute to `0` to remove the frame limit.
+The iterator limits playback to a target of 60 frames per second by default. Even without a
+terminal output context, requesting a frame can make your application wait. If a GUI timer or
+another scheduler sets the pace, set `effect.terminal_config.frame_rate = 0` **before**
+`iter(effect)`. Request one frame per timer tick.
 
 For more information on terminal configuration options, check out the [TerminalConfig](./engine/terminal/terminalconfig.md) reference.
 
@@ -148,6 +159,6 @@ frames = list(effect)
 print(frames[-1])
 ```
 
-The final frame contains `Hi`. Collecting frames retains them in memory; for larger input,
-consume the iterator incrementally. Frame strings contain cursor-positioning sequences even
-when colors are disabled.
+The last frame is exactly `"Hi"`. The newline after it comes from Python’s `print()`.
+Collecting frames keeps every string in memory. For long or infinite effects,
+[request frames as needed](cookbook.md#take-three-frames).
