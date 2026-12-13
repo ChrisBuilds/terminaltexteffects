@@ -10,6 +10,7 @@ import subprocess
 import sys
 from dataclasses import fields
 from pathlib import Path
+from textwrap import indent
 
 import pytest
 
@@ -104,6 +105,48 @@ assert sorted(group[0].input_symbol for group in inside) == ["A", "B"]
     row, sample = run_python_example(script, tmp_path).splitlines()
     assert row == "AB"
     assert sorted(sample) == ["A", "B", "X"]
+
+
+def test_segment_trace(tmp_path: Path) -> None:
+    """Compare the callback columns and tick positions with the two plotted traversals."""
+    source = (PROJECT_ROOT / "docs/effectguide/engine/events.md").read_text(encoding="utf-8")
+    script = example(source, "segment-trace", "python")
+    assert run_python_example(script, tmp_path).splitlines() == [
+        "speed 1 steps 4",
+        "SEGMENT_ENTERED 3 at 1",
+        "end tick 1 at 2",
+        "end tick 2 at 3",
+        "SEGMENT_EXITED 3 at 3",
+        "SEGMENT_ENTERED 5 at 3",
+        "end tick 3 at 4",
+        "SEGMENT_EXITED 5 at 5",
+        "PATH_COMPLETE at 5",
+        "end tick 4 at 5",
+        "speed 10 steps 0",
+        "PATH_COMPLETE at 5",
+        "end tick 1 at 5",
+    ]
+
+
+def test_chained_travel(tmp_path: Path) -> None:
+    """Replace Travel's setup loop as instructed and check the pause and return trip."""
+    guide = PROJECT_ROOT / "docs/effectguide"
+    source = (guide / "engine/motion.md").read_text(encoding="utf-8")
+    loop = example(source, "travel-chain", "python")
+    travel = (guide / "examples/travel/travel.py").read_text(encoding="utf-8")
+    start = travel.index("        for character in self.terminal.get_characters():")
+    end = travel.index("    def __next__", start)
+    script = travel[:start] + indent(loop, "        ") + travel[end:]
+    script += """
+effect = Travel("X")
+effect.terminal_config.canvas_width = 5
+effect.terminal_config.ignore_terminal_dimensions = True
+effect.terminal_config.no_color = True
+effect.terminal_config.frame_rate = 0
+for frame in effect:
+    print(frame.index("X") + 1)
+"""
+    assert run_python_example(script, tmp_path).splitlines() == list("233454321")
 
 
 def test_library_example(tmp_path: Path) -> None:
