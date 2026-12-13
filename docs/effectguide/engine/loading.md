@@ -3,7 +3,7 @@
 Before running the examples, [set up the project](../index.md#set-up-a-project) and save
 [`concept_input.txt`](../index.md#shared-example-input).
 
-Every time `tte` starts, it finds the available effects, imports their modules, and builds a subcommand for each one.
+To build the CLI's list of commands, TTE discovers effects and imports their modules.
 This chapter explains where TTE looks, what a module needs to be loaded, and what happens when loading fails.
 
 ## What makes a module an effect
@@ -38,9 +38,23 @@ TTE loads effects from three places, in this order:
 Files are loaded in name order. Subdirectories and `__init__.py` are ignored, so a community effect is a single flat
 `.py` file. If `XDG_CONFIG_HOME` is unset, empty, or a relative path, TTE uses `~/.config`.
 
-Every module is imported on every run, even when the user runs a different effect, because TTE needs every
-configuration class to build its command-line parser. Keep module-level code to imports and definitions: do the
-effect's work in the iterator, and avoid slow imports at the top of the module.
+## When Python runs
+
+Importing a file runs its top-level Python statements with your account’s permissions.
+Review code [before installing it](../../appguide.md#installing-a-community-effect).
+Even a file without `get_effect_resources()` can run code.
+
+![CLI discovery and an open interface detecting a new or edited file both lead to Python running before the effect is selected.](../../img/effectguide/community-imports.svg)
+
+- **CLI.** TTE imports eligible files while building the command list. Asking for help with
+  `tte -h` or choosing a built-in effect such as `wipe` can run a community file.
+  Printing bundled shell completions on development `main` skips external effects.
+- **Interactive interface.** The [file watcher](../../tui.md#developing-effects) can import
+  new files and reimport edited files while another effect is selected. Turning off **Auto**
+  stops automatic playback but leaves the watcher running.
+
+Keep work such as reading input or starting an animation inside the iterator. Keep top-level
+statements and `get_effect_resources()` free of side effects.
 
 ## Community effects
 
@@ -48,7 +62,7 @@ The community effects directory is where users install effects, and where you de
 under its file name, so `myspray.py` becomes the module `myspray`. A module in that directory can import sibling files
 that were loaded before it by name, but keeping an effect in one file makes it easier to share.
 
-TTE protects the rest of the CLI from a broken community effect. If a module fails to import, raises an error from
+On development `main`, if a community module fails to import, raises an error from
 `get_effect_resources()`, or registers a command that already exists, TTE prints a warning naming the file to standard
 error, skips that module, and runs normally:
 
@@ -63,7 +77,8 @@ replacing that module. Name your file after your effect, and pick a command name
 effects are loaded first, so they always win a conflict, which is why the tutorial's command is `myspray` and not
 `spray`.
 
-If your effect doesn't appear in `tte -h`, look for one of these warnings at the top of the output.
+If your effect doesn't appear in `tte -h`, check for a warning. On 0.15.0 an import error can stop
+the CLI entirely. [Disable the file to restore startup](../../appguide.md#remove-an-effect-or-recover-startup).
 
 ## Development effects
 

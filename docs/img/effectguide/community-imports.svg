@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" viewBox="0 0 360 230" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to trigger a Python import</title>
+  <desc id="desc">Asking for CLI help or saving a file in a watched folder can run the file's top-level code without selecting the effect.</desc>
+  <rect width="360" height="230" rx="12" fill="#102033"/>
+  <g fill="#203d59" stroke="#73dafa">
+    <rect x="10" y="12" width="164" height="81" rx="7"/>
+    <rect x="186" y="12" width="164" height="81" rx="7"/>
+  </g>
+  <path d="M92 93v18h176V93m-88 18v19m-6-6 6 6 6-6" fill="none" stroke="#73dafa" stroke-width="2"/>
+  <rect x="21" y="137" width="318" height="56" rx="7" fill="#534124" stroke="#ffd27a"/>
+  <g font-family="sans-serif" text-anchor="middle" font-size="14" fill="#f1f6fe">
+    <g font-weight="bold" fill="#8de5ff">
+      <text x="92" y="35">CLI startup</text>
+      <text x="268" y="35">Open interface</text>
+    </g>
+    <text x="92" y="59">You ask for help</text>
+    <text x="92" y="78" font-family="monospace">tte -h</text>
+    <text x="268" y="59">TTE detects a new</text>
+    <text x="268" y="78">or edited file</text>
+    <text x="180" y="159" font-weight="bold" fill="#ffd27a">TTE imports the file</text>
+    <text x="180" y="181">Python runs its top-level code</text>
+    <text x="180" y="216">No effect selection required</text>
+  </g>
+</svg>

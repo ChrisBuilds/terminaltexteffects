@@ -121,11 +121,19 @@ interface manages to show, next to the **frame-rate** option.
 
 ## Developing effects
 
-Keep the interface open in another window while you work on an effect: it checks every effect file each second
-and imports a saved file again, so the next play uses your edit. With **Auto** on, the selected effect replays as
-soon as you save it. Options you changed keep their values while the effect still has them. This covers the built-in
-effects, the [community effects](appguide.md#community-effects) folder, and the directory named by
-`TTE_DEV_EFFECTS_DIR`. In a TTE checkout, keep unfinished effects in `dev_effects/` and open the interface with
+!!! warning "Saving a file can run Python"
+
+    The interface checks the built-in, community and `TTE_DEV_EFFECTS_DIR` directories every
+    second. It imports new or changed effect files, running their top-level code even when
+    **Auto** is off and a different effect is selected. Review downloaded files outside
+    these directories [before installing them](appguide.md#installing-a-community-effect).
+
+For your own edits, keep the interface open in another window. With **Auto** on, the selected
+effect replays when you save it. Options you changed keep their values while the effect still
+has them. See [when Python runs](effectguide/engine/loading.md#when-python-runs) for how this
+relates to CLI discovery.
+
+In a TTE checkout, keep unfinished effects in `dev_effects/` and open the interface with
 `python -m tools.dev --tui`, which sets that directory. Changes to other modules, such as the engine or the utilities
 an effect uses, need a restart.
 
