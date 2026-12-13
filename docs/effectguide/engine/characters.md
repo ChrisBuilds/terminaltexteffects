@@ -1,7 +1,7 @@
 # Characters
 
-Before running the examples, [set up the project](../index.md#set-up-a-project) and save
-[`concept_input.txt`](../index.md#shared-example-input).
+[Set up the project](../index.md#set-up-a-project) before running the Python example. For the Reveal
+demos, also save [`concept_input.txt`](../index.md#shared-example-input).
 
 Everything you see in an effect is an [`EffectCharacter`](../../engine/basecharacter.md): one symbol, at one position,
 with its own motion and animation. This chapter covers what a character knows about itself, how to get the
@@ -9,8 +9,9 @@ characters you need, and the state that decides how each one is drawn.
 
 ## What a character knows
 
-The terminal creates one character for every non-space symbol of the input. Spaces don't become characters; the empty
-cells they leave are covered under [Fill characters](#fill-characters) below.
+Each non-space input symbol that fits on the canvas becomes a character. A space with an input
+foreground or background color can also become one. See [Fill characters](#fill-characters) for
+the empty cells left by ordinary spaces.
 
 | Attribute | Meaning |
 | --- | --- |
@@ -46,9 +47,52 @@ Both `get_characters()` and `get_characters_grouped()` accept the same ordering 
 - `input_chars`, `inner_fill_chars`, `outer_fill_chars`, `added_chars`: which kinds of character to include. By
   default, only input characters are returned.
 
-Some orders are **spatial**: they form groups of several characters, such as rows, diagonals, or rings around the
-center. Others, such as spirals and `random`, are **individual**: each group holds one character. Flattening the
-groups gives the same order as `get_characters()` with the same options.
+### Which characters participate?
+
+The [order determines the default for `canvas_only`](../../engine/terminal/terminal.md#character-orders)
+for both methods. It tests the character's **input coordinate**, even if the character has moved.
+
+| Order | Default | Group contents |
+| --- | --- | --- |
+| Spatial, such as rows, diagonals or rings | `canvas_only=True` | Characters in the same region |
+| Individual, such as spirals or `random` | `canvas_only=False` | One character per group |
+
+With no order specified, the flat method uses an individual order and the grouped method uses
+a spatial row order. Pass `canvas_only` explicitly to keep the selection consistent across orders.
+It cannot recover input clipped during [canvas layout](canvas.md#choose-a-canvas-size).
+
+### Keep one random traversal
+
+Add an extra character just beyond the two-column canvas. Predict whether `X` appears in
+each line of output.
+
+<!-- tte-example: canvas-order -->
+```python
+from terminaltexteffects import Coord, Terminal
+from terminaltexteffects.engine.terminal import TerminalConfig
+
+terminal = Terminal("AB", TerminalConfig(ignore_terminal_dimensions=True))
+terminal.add_character("X", Coord(3, 1))
+rows = terminal.get_characters(order="row_top_to_bottom", added_chars=True)
+groups = terminal.get_characters_grouped(order="random", added_chars=True)
+sample = [character for group in groups for character in group]
+print("".join(character.input_symbol for character in rows))
+print("".join(character.input_symbol for character in sample))
+```
+
+The row order gives `AB`. The random order includes all three symbols, for example `BXA`.
+Here is how the list comprehension preserves that sample.
+
+```text
+Visit       1     2     3
+Groups     [B]   [X]   [A]
+Flat        B     X     A
+```
+
+A separate `get_characters(order="random", added_chars=True)` draws another sample and may
+visit the characters in a different order. Reuse `sample` when two stages must agree.
+Try adding `canvas_only=True` to the random call to exclude `X`, or `canvas_only=False` to
+the row call to include it.
 
 ### Seeing the orders
 

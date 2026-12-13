@@ -83,7 +83,9 @@ All effect configuration options are available within each effect via the `effec
     in from alternating sides of the terminal.
     2. Columns will slide in, rather than rows.
     3. Change the gradient colors from the defaults.
-    4. Set the canvas width explicitly. The canvas height keeps its default, which matches the input text height.
+    4. Each line has 70 letters. The 30-column canvas clips it after four copies of `EXAMPLE`
+       and the first two letters of the fifth. Look for `EX` at the right edge. Set
+       `canvas_width = 70` to keep the full line in a terminal at least 70 columns wide.
 
 === "Output"
     ![Slide effect animation with column grouping and custom gradient](./img/lib_demos/libguide_configuration_output.gif)
@@ -92,27 +94,15 @@ All effect configuration options are available within each effect via the `effec
 
 ### Terminal/Canvas Dimensions
 
-TTE uses a [Terminal](./engine/terminal/terminal.md) class and a [Canvas](./engine/terminal/canvas.md) class to handle terminal/canvas dimensions, wrapping text, etc. Effects contain an attribute (`effect.terminal_config`) which allows access to the various terminal configuration options. The configuration should be modified prior to iterating over the effect.
+Set `effect.terminal_config.canvas_width` and `canvas_height` before iteration. Each defaults
+to `-1`, which fits the input up to the terminal limit. Use `0` for the terminal dimension or a
+positive integer for a fixed size. To wrap long lines, set `wrap_text = True` and leave enough
+height for the extra rows.
 
-For example, to set the Canvas dimensions manually:
-
-```python
-effect.terminal_config.canvas_width = 80
-effect.terminal_config.canvas_height = 24
-```
-
-Both dimensions default to `-1`, which matches the input text. Set a dimension to `0` to detect it from the terminal
-device, or to a positive integer to use that size.
-
-By default, if your Canvas dimensions exceed the visible area of the Terminal, the text outside of that area will not be
-output in the frame. If you want to output all characters regardless of their position relative to the visible terminal
-area, set `terminal_config.ignore_terminal_dimensions` to `True`. Use this **only** if you are handling the frame
-yourself and outputting somewhere other than the terminal. Otherwise, the terminal emulator will wrap the text and
-produce unexpected results.
-
-```python
-effect.terminal_config.ignore_terminal_dimensions = True
-```
+For custom output, `effect.terminal_config.ignore_terminal_dimensions = True` lets you render
+a full canvas even in a smaller window. Printing an oversized frame directly to a terminal
+can cause unwanted wrapping. See [six letters in four columns](effectguide/engine/canvas.md#six-letters-in-four-columns)
+for a headless example and a comparison of wrapping and clipping.
 
 ### Frame Rate
 
