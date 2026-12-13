@@ -1,5 +1,8 @@
 # Characters
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Everything you see in an effect is an [`EffectCharacter`](../../engine/basecharacter.md): one symbol, at one position,
 with its own motion and animation. This chapter covers what a character knows about itself, how to get the
 characters you need, and the state that decides how each one is drawn.
@@ -54,12 +57,6 @@ The Reveal example effect shows one group per frame, so you can watch how an ord
 
 ```python title="reveal.py"
 --8<-- "docs/effectguide/examples/reveal/reveal.py"
-```
-
-Then save this text as `concept_input.txt`, the input used by every example in the engine chapters:
-
-```text title="concept_input.txt"
---8<-- "docs/effectguide/examples/concept_input.txt"
 ```
 
 Each command below sets a frame rate so the reveal is slow enough to follow; the animation beside it is what the

@@ -8,6 +8,9 @@ with the values used so far as their defaults.
 
 ## Update the module
 
+Follow `spray_position` from its declaration to `self.config.spray_position` in `build()`.
+Changing that option should change the starting point without moving the finished text.
+
 Replace `myspray.py` with this version:
 
 ```python title="myspray.py" hl_lines="9 13-18 30-88 102 108 121 125-126 153"
@@ -77,6 +80,9 @@ tte myspray: error: argument --spray-volume: invalid value: '2' must be 0 < n <=
 ```
 
 argparse prints the usage lines shown above before the error.
+
+**Try it.** Run `tte --input-file tutorial_input.txt myspray --spray-position sw`.
+Look for letters leaving the bottom left. Omit the option to restore the default origin.
 
 ## Next step
 

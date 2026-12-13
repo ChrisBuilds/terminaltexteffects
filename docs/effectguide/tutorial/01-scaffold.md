@@ -2,15 +2,11 @@
 
 In this tutorial you rebuild the built-in [Spray](../../effects/spray.md) effect, one feature per step. Spray releases
 characters a few at a time from one point on the canvas and sends each one to its place in the text, fading it into
-a color gradient as it travels. This is the built-in effect running on the input you use throughout the tutorial:
-
-```bash
-tte --input-file tutorial_input.txt spray
-```
+a color gradient as it travels. Here is a preview of the built-in Spray effect.
 
 ![The built-in Spray effect on the tutorial input](../../img/effectguide/spray_goal_demo.webp)
 
-By the last step, `tte --input-file tutorial_input.txt myspray` looks the same.
+By the last step, your own effect will produce this animation.
 
 Your copy is called **MySpray** and runs as `tte myspray`. TTE rejects two effects with the same command name, so it
 can't be called `spray`.
@@ -21,25 +17,25 @@ In this step you write the smallest effect that runs: it shows the input text fo
 
 ## Create the input file
 
-Every step runs on the same three lines of text. Save them as `tutorial_input.txt` in the directory you run `tte`
-from:
+[Set up the project](../index.md#set-up-a-project) first. Save these three lines as `tutorial_input.txt`
+in the project root. You will reuse them throughout the tutorial.
 
 ```text title="tutorial_input.txt"
 --8<-- "docs/effectguide/examples/tutorial_input.txt"
 ```
 
-## Create the module
+Run the built-in effect to check your setup. You should see letters fly into place.
 
-Create `myspray.py` in your community effects directory:
-
-```bash
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects"
+```sh
+python -m terminaltexteffects --input-file tutorial_input.txt spray
 ```
 
-Then add this code to `${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects/myspray.py`. Each part is
-explained below.
+## Create the module
 
-```python title="myspray.py"
+Save the listing as `config/terminaltexteffects/effects/myspray.py`. Watch for the visibility call in
+`__init__`. It makes every letter visible before the first frame, so this version shows the text all at once.
+
+```python title="myspray.py" hl_lines="40-41"
 --8<-- "docs/effectguide/examples/myspray_step1/myspray.py"
 ```
 
@@ -86,7 +82,15 @@ The text appears at once, with no animation, and the command exits:
 
 ![MySpray after step 1: the text appears in one frame](../../img/effectguide/myspray_step1_demo.webp)
 
-Your effect is also listed in `tte -h`, and `tte myspray -h` shows its help:
+Check discovery from the project root in either shell. Look for `myspray` in the first command's output
+and the effect's own help in the second.
+
+```sh
+python -m terminaltexteffects -h
+python -m terminaltexteffects myspray -h
+```
+
+The second command prints:
 
 ```text
 --8<-- "docs/effectguide/examples/myspray_step1/help.txt"
@@ -94,6 +98,9 @@ Your effect is also listed in `tte -h`, and `tte myspray -h` shows its help:
 
 If `tte myspray` reports an invalid choice, TTE didn't load your module. Check that the file is directly inside the
 effects directory and that `get_effect_resources()` is spelled correctly.
+
+**Try it.** Change `is_visible=True` to `is_visible=False`. Predict what you will see, then rerun the effect. The frame is blank even though
+the characters exist. Restore the original value before continuing.
 
 ## Next step
 

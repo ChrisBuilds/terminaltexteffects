@@ -1,5 +1,8 @@
 # Animation
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Motion decides where a character is. Animation decides what it looks like: its symbol, its colors, and text styles
 such as bold. Each character has its own [`Animation`](../../engine/animation/animation.md) object,
 `character.animation`, which plays **scenes**. A scene is a list of **frames**, and each frame shows one appearance for

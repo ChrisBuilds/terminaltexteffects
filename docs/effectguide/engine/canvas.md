@@ -1,5 +1,8 @@
 # Canvas and coordinates
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Characters live on a **canvas**: a grid of cells with the input text placed somewhere inside it. This chapter explains
 how positions are written, how the canvas and the text area relate, and how to pick positions for your effect.
 
@@ -45,9 +48,9 @@ origin, and text bounds for anything about the text itself, such as a gradient a
 
 ### Seeing the canvas
 
-The Travel example effect starts every character at the canvas's left edge, on its own row, and moves it home. Its
-code is shown in the [Motion](motion.md) chapter. Here it runs on a canvas larger than the text, with the text
-centered:
+Preview the Travel effect below. It moves each character from the left edge to its home on a larger
+canvas with centered text. To run it yourself, first save [travel.py from Motion](motion.md#the-travel-example)
+in your community effects directory.
 
 ```bash
 tte --input-file concept_input.txt --canvas-width 60 --canvas-height 14 --anchor-text c travel

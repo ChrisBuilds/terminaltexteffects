@@ -40,7 +40,11 @@ def test_guide_demo_runs(name: str, tmp_path: Path) -> None:
     }
     env |= {"XDG_CONFIG_HOME": str(tmp_path), "PYTHONUTF8": "1"}
     if demo.effects_dir is not None:
-        env["TTE_DEV_EFFECTS_DIR"] = str(demo.effects_dir)
+        # Use community discovery, which rejects module names that shadow installed modules.
+        effects = tmp_path / "terminaltexteffects" / "effects"
+        effects.mkdir(parents=True)
+        for module in demo.effects_dir.glob("*.py"):
+            shutil.copy(module, effects)
     result = subprocess.run(  # noqa: S603 - Runs this checkout's CLI with fixed arguments.
         [
             sys.executable,
@@ -68,27 +72,30 @@ def test_guide_demo_runs(name: str, tmp_path: Path) -> None:
         assert line in final_text
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="the documented script is a POSIX shell script")
 def test_color_input_matches_documented_script(tmp_path: Path) -> None:
     """The colored input file is what the script shown in the Color chapter writes."""
-    bash = shutil.which("bash")
-    assert bash is not None
     subprocess.run(  # noqa: S603 - Runs the documented script with a fixed path.
-        [bash, str(EXAMPLES / "color_input.sh")],
+        [sys.executable, str(EXAMPLES / "color_input.py")],
         cwd=tmp_path,
         check=True,
         timeout=60,
     )
-    assert (tmp_path / "color_input.txt").read_bytes() == (EXAMPLES / "color_input.txt").read_bytes()
+    assert (tmp_path / "color_input.txt").read_text() == (EXAMPLES / "color_input.txt").read_text()
 
 
 def test_documented_myspray_tests_pass(tmp_path: Path) -> None:
     """The tests in tutorial step 7 pass when run as the page says, with the effect's directory on the path."""
     shutil.copy(EXAMPLES / "myspray_tests" / "test_myspray.py", tmp_path)
-    env = {key: value for key, value in os.environ.items() if key not in {"PYTHONHOME", "TTE_DEV_EFFECTS_DIR"}}
-    env["PYTHONPATH"] = str(EXAMPLES / "myspray_step7")
+    effects = Path("config/terminaltexteffects/effects")
+    (tmp_path / effects).mkdir(parents=True)
+    shutil.copy(EXAMPLES / "myspray_step7" / "myspray.py", tmp_path / effects)
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in {"PYTHONPATH", "PYTHONHOME", "TTE_DEV_EFFECTS_DIR"}
+    }
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_myspray.py"],
+        [sys.executable, "-m", "pytest", "-o", "pythonpath=config/terminaltexteffects/effects", "test_myspray.py"],
         cwd=tmp_path,
         env=env,
         capture_output=True,

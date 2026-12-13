@@ -1,5 +1,8 @@
 # Discovery and loading
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Every time `tte` starts, it finds the available effects, imports their modules, and builds a subcommand for each one.
 This chapter explains where TTE looks, what a module needs to be loaded, and what happens when loading fails.
 
@@ -65,7 +68,9 @@ If your effect doesn't appear in `tte -h`, look for one of these warnings at the
 ## Development effects
 
 `TTE_DEV_EFFECTS_DIR` points TTE at a directory of effect modules in progress, without copying them into the community
-effects directory:
+effects directory. For this example, create `my_effects` in the project root and save
+[glow.py from Animation](animation.md#the-glow-example) there. If you already saved it in the community
+effects directory, move it here so the command is registered only once.
 
 ```bash
 TTE_DEV_EFFECTS_DIR="$PWD/my_effects" tte --input-file concept_input.txt glow

@@ -1,5 +1,8 @@
 # Spanning trees
 
+Before running the examples, [set up the project](../../index.md#set-up-a-project) and save
+[`concept_input.txt`](../../index.md#shared-example-input).
+
 A spanning tree connects every character to its neighbors without loops, like a maze carved through the text.
 Revealing characters in the order a tree links them makes the text grow outward in branches, and walking the finished
 tree from its root sends a pulse down those branches. Built-in effects that use spanning trees include Burn,

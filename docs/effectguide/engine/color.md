@@ -1,5 +1,8 @@
 # Color
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Frames, appearances, and gradients all take colors. This chapter covers the color classes, gradients, coloring the
 text by position, and colors that come with the input.
 
@@ -153,11 +156,19 @@ if dynamic and character.animation.input_fg_color:
     color = character.animation.input_fg_color
 ```
 
-To see the difference, create an input file whose first word on each line is red, green, and blue, and whose second
-word has no color:
+Save this script as `color_input.py` in the project root. It writes eight lines to `color_input.txt`,
+replacing any existing file with that name. The first word has red, green and blue segments.
+The reset before the space leaves the second word uncolored.
 
-```bash
---8<-- "docs/effectguide/examples/color_input.sh"
+```python title="color_input.py"
+--8<-- "docs/effectguide/examples/color_input.py"
+```
+
+Run it in either a POSIX shell or PowerShell. For [Step 7](../tutorial/07-harden.md#run-it),
+you can return to the tutorial after this command.
+
+```sh
+python color_input.py
 ```
 
 Then run Paint with each setting:

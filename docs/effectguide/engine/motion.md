@@ -1,5 +1,8 @@
 # Motion
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Each character moves with its own [`Motion`](../../engine/motion/motion.md) object, `character.motion`. You give it
 **paths**, each a list of **waypoints**, and activate one; the character then moves a little along it every tick until
 it reaches the end. This chapter covers building paths and controlling how characters travel along them.

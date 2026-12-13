@@ -9,6 +9,9 @@ keep the input's colors, gets tests that run it on unusual input, and is compare
 
 ## Update the module
 
+Find the `if dynamic:` branch. Predict which word keeps its color when only the first word in
+each line has ANSI colors.
+
 Replace `myspray.py` with this version:
 
 ```python title="myspray.py" hl_lines="12 122 143-153"
@@ -31,7 +34,8 @@ engine replaces the colors of every frame with the input colors.
 
 ## Run it
 
-Use the colored input file from the [Color](../engine/color.md#colors-in-the-input) chapter:
+First [create `color_input.txt`](../engine/color.md#colors-in-the-input) in the project root.
+You can skip the Paint example. Then run:
 
 ```bash
 tte --input-file color_input.txt --existing-color-handling dynamic myspray
@@ -42,11 +46,18 @@ the terminal's default color:
 
 ![MySpray with dynamic color handling: the first word keeps its red, green, and blue input colors](../../img/effectguide/myspray_step7_demo.webp)
 
+**Try it.** Run the same command with `ignore` in place of `dynamic`. Both words should
+now take their colors from the gradient.
+
 ## Test it
 
-Testing an effect means running it on input that is likely to break it and checking that it finishes with the text
-in place. Save this file as `test_myspray.py` outside your community effects directory, since TTE imports every `.py`
-file in that directory:
+MySpray promises to leave the input visible. Test that promise on difficult input. For an effect
+that deliberately removes text, check that an earlier frame contains the text, the final frame is
+blank after stripping ANSI sequences and whitespace, and iteration stops within a frame limit.
+Checking the earlier frame catches an effect that shows nothing at all.
+
+Save `test_myspray.py` in the project root alongside `tutorial_input.txt`. Keep it outside the
+effects directory because TTE imports every Python module there.
 
 ```python title="test_myspray.py"
 --8<-- "docs/effectguide/examples/myspray_tests/test_myspray.py"
@@ -65,18 +76,20 @@ wait between frames, and sets `ignore_terminal_dimensions` so the effect runs wi
   canvas and text bounds differ.
 - `test_dynamic_color_handling_keeps_input_colors` checks that the input's red reaches the last frame.
 
-Run the tests with your effects directory on the import path, so `import myspray` finds the module:
+From the project root, run this in either a POSIX shell or PowerShell with the
+[project environment active](../index.md#create-the-environment). The `pythonpath` override lets
+pytest import `myspray` for this run without changing the shell's module search path.
 
-```bash
-PYTHONPATH="${XDG_CONFIG_HOME:-$HOME/.config}/terminaltexteffects/effects" python -m pytest test_myspray.py
+```sh
+python -m pytest -o pythonpath=config/terminaltexteffects/effects test_myspray.py
 ```
 
-All 17 tests pass. Test anything your own effect adds the same way: each option at its limits, and any input your
-effect treats specially.
+Expect `17 passed`. If pytest cannot import `myspray`, check that
+`config/terminaltexteffects/effects/myspray.py` contains the Step 7 listing.
 
 ## Compare with Spray
 
-MySpray now has the same options, defaults, and behavior as the built-in Spray. Here is Spray on the same input:
+MySpray now has the same options and defaults as the built-in Spray. Here is Spray on the same input:
 
 ```bash
 tte --input-file color_input.txt --existing-color-handling dynamic spray
@@ -85,20 +98,20 @@ tte --input-file color_input.txt --existing-color-handling dynamic spray
 ![The built-in Spray with dynamic color handling, landing the same way as MySpray](../../img/effectguide/spray_colors_demo.webp)
 
 Read [`effect_spray.py`](https://github.com/ChrisBuilds/terminaltexteffects/blob/main/terminaltexteffects/effects/effect_spray.py)
-next to your `myspray.py`. The differences are in structure, not behavior:
+next to your `myspray.py`. Compare the setup and timing:
 
 - Spray converts `--spray-position` to a `SprayPosition` enum and keys its origins by the enum. MySpray keys
   `spray_origin_map` by the option's strings.
 - Spray computes every character's final color first and stores it in `character_final_color_map`. MySpray looks the
   color up as it builds each scene.
 - With dynamic color handling, Spray's scene has seven 20-tick frames in the input colors, 140 ticks in all, and
-  MySpray's has one 160-tick frame. Both show the input colors until the scene ends.
+  MySpray's has one 160-tick frame. MySpray can therefore finish 20 ticks later.
 - Spray's docstrings list every option in an `Attributes:` section, and its epilog includes the shared description of
   easing functions, `argutils.EASING_EPILOG`, as built-in effects do.
 
 ## What you built
 
-Over seven steps, MySpray went from an effect that printed the text in place to a full copy of Spray. Along the way
+Over seven steps, MySpray went from an effect that printed the text in place to a configurable version of Spray. Along the way
 it used every major part of the engine: character visibility and release, paths with easing, events, scenes and
 gradients, command-line options, and input colors.
 

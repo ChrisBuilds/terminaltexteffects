@@ -1,5 +1,8 @@
 # Phases and staggered starts
 
+Before running the examples, [set up the project](../../index.md#set-up-a-project) and save
+[`concept_input.txt`](../../index.md#shared-example-input).
+
 Many effects happen in stages: characters appear, move into place, and then the finished text does something
 together. Within a stage, groups of characters often start one after another rather than all at once. This page shows
 how to structure both in an iterator. Built-in effects that use this pattern include Beams, Blackhole, and Middleout.

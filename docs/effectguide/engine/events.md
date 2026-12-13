@@ -1,5 +1,8 @@
 # Events
 
+Before running the examples, [set up the project](../index.md#set-up-a-project) and save
+[`concept_input.txt`](../index.md#shared-example-input).
+
 Paths and scenes run on their own once activated, but effects often need something to happen at a particular moment:
 when a character lands, start a scene; when a scene ends, start the next path. Each character's
 [`EventHandler`](../../engine/eventhandler.md), `character.event_handler`, runs **actions** when **events** happen to
