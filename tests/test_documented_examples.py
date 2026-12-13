@@ -77,6 +77,35 @@ def run_python_example(script: str, tmp_path: Path) -> str:
     return result.stdout
 
 
+@pytest.mark.parametrize(("columns", "lines"), [(2, 1), (120, 40)])
+def test_canvas_wrap_example(tmp_path: Path, columns: int, lines: int) -> None:
+    """The fixed headless canvas gives the pictured rows in small and large terminals."""
+    source = (PROJECT_ROOT / "docs/effectguide/engine/canvas.md").read_text(encoding="utf-8")
+    script = f'import os\nos.environ.update(COLUMNS="{columns}", LINES="{lines}")\n'
+    script += example(source, "canvas-wrap", "python")
+    assert run_python_example(script, tmp_path).splitlines() == [
+        "['ABCD', '    ', '    ']",
+        "['ABCD', 'EF  ', '    ']",
+    ]
+
+
+def test_canvas_order_example(tmp_path: Path) -> None:
+    """Check off-canvas selection without depending on a particular shuffle."""
+    source = (PROJECT_ROOT / "docs/effectguide/engine/characters.md").read_text(encoding="utf-8")
+    script = example(source, "canvas-order", "python")
+    script += """
+assert sample == [group[0] for group in groups]
+outside = terminal.get_characters(added_chars=True, order="row_top_to_bottom", canvas_only=False)
+assert "".join(character.input_symbol for character in outside) == "ABX"
+assert outside == terminal.get_characters(added_chars=True)
+inside = terminal.get_characters_grouped(added_chars=True, order="random", canvas_only=True)
+assert sorted(group[0].input_symbol for group in inside) == ["A", "B"]
+"""
+    row, sample = run_python_example(script, tmp_path).splitlines()
+    assert row == "AB"
+    assert sorted(sample) == ["A", "B", "X"]
+
+
 def test_library_example(tmp_path: Path) -> None:
     """The Wipe example ends with the full input."""
     script = example((PROJECT_ROOT / "docs/libguide.md").read_text(encoding="utf-8"), "library-wipe", "python")

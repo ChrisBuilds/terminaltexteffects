@@ -1,10 +1,7 @@
 # Canvas and coordinates
 
-Before running the examples, [set up the project](../index.md#set-up-a-project) and save
-[`concept_input.txt`](../index.md#shared-example-input).
-
-Characters live on a **canvas**: a grid of cells with the input text placed somewhere inside it. This chapter explains
-how positions are written, how the canvas and the text area relate, and how to pick positions for your effect.
+A **canvas** is a grid of cells where characters move. Its size determines how much input
+fits. The terminal window determines how much of that canvas you can see.
 
 ## Coordinates
 
@@ -20,7 +17,7 @@ column, row = home  # A Coord unpacks to (column, row).
 Coordinates start at 1, and the origin is the **bottom left** cell:
 
 - `column` increases to the right.
-- `row` increases **upward**. Row 1 is the bottom row of the canvas, which is the last line of the input.
+- `row` increases **upward**. Row 1 is the bottom of the canvas. It can be empty when text sits higher up.
 
 Upward rows are the opposite of how a terminal numbers lines, so check this first when characters end up upside
 down. `Coord` is immutable and hashable, so you can use it as a dictionary key.
@@ -38,19 +35,80 @@ The [`Canvas`](../../engine/terminal/canvas.md), available as `self.terminal.can
 All edges are inclusive. `left` and `bottom` are always 1. When a dimension is even, the center is the lower of the two
 middle cells.
 
-By default the canvas is exactly the size of the text, so both sets of bounds are the same. Users can make the canvas
-larger with the terminal options `--canvas-width` and `--canvas-height`: a positive number sets the size, `0` matches
-the terminal, and `-1` (the default) matches the text. `--anchor-text` then places the text inside the canvas, and
-`--anchor-canvas` places the canvas inside the terminal.
+Use canvas bounds for a launch point such as the left edge. Use text bounds for a gradient
+across the letters. These bounds enclose the input characters that fit after placement, including
+any gaps between them.
 
-Your effect should work with any canvas size. Use canvas bounds for where things come from or go to, such as a spray
-origin, and text bounds for anything about the text itself, such as a gradient across it.
+## Choose a canvas size
+
+Set `--canvas-width` and `--canvas-height` independently. In Python, use `canvas_width` and
+`canvas_height` on `effect.terminal_config` before iteration.
+
+| Value | How TTE chooses that dimension |
+| --- | --- |
+| `-1` (default) | Fit the input up to the terminal limit. With wrapping on, height counts the resulting lines. |
+| `0` | Use the detected terminal dimension, even for short input. |
+| Positive integer | Use that many cells. The terminal can still hide part of a large canvas. |
+
+For example, a 20-column line in a 10-column terminal gets a 10-column canvas by default.
+With `--wrap-text`, the second half moves to another row. Without it, the line stays on one
+row and only the part that fits survives. Wrapping can still lose lines if the height is too small.
+
+Two anchors control placement. Both default to `sw` (bottom left).
+
+- `--anchor-text` places the input **inside the canvas**. Use `nw` to keep the top left when
+  clipping. A character must fit completely, including both cells of a wide symbol.
+- `--anchor-canvas` places the canvas **inside the terminal**. Use `c` to center it. This
+  changes where the canvas appears on screen while its own origin stays at (1, 1).
+
+## Six letters in four columns
+
+Here the terminal is 8 × 5 and the centered canvas is 4 × 3. With wrapping on and the text
+anchored at the top left, `A` lands at (1, 3) and `E` at (1, 2). The dashed box spans the
+text bounds, including two empty cells after `F`.
+
+![Centered canvas with ABCD on row 3, EF on row 2 and the origin in the blank bottom row.](../../img/effectguide/canvas-bounds.svg)
+
+### Render just the canvas
+
+[Set up the project](../index.md#set-up-a-project) and run this Python example. It prints the
+rows from top to bottom so you can count spaces even without a live terminal. Predict what
+happens to `E` and `F` when wrapping is off.
+
+<!-- tte-example: canvas-wrap -->
+```python
+from terminaltexteffects import Terminal
+from terminaltexteffects.engine.terminal import TerminalConfig
+
+for wrap in (False, True):
+    config = TerminalConfig(
+        canvas_width=4,
+        canvas_height=3,
+        anchor_text="nw",
+        wrap_text=wrap,
+        ignore_terminal_dimensions=True,
+        no_color=True,
+    )
+    terminal = Terminal("ABCDEF", config)
+    for character in terminal.get_characters():
+        terminal.set_character_visibility(character, True)
+    print(terminal.get_formatted_output_string().split("\n"))
+```
+
+```text
+['ABCD', '    ', '    ']
+['ABCD', 'EF  ', '    ']
+```
+
+The first run clips `EF` at the right edge. The second wraps them onto the next row, as in
+the diagram. In both runs, `ignore_terminal_dimensions=True` removes the outer terminal limit
+and canvas offset. It also lets `-1` grow to the full input size. A dimension of `0` still
+uses the detected terminal size. An explicit four-column canvas still clips unwrapped input.
 
 ### Seeing the canvas
 
-Preview the Travel effect below. It moves each character from the left edge to its home on a larger
-canvas with centered text. To run it yourself, first save [travel.py from Motion](motion.md#the-travel-example)
-in your community effects directory.
+Save [`concept_input.txt`](../index.md#shared-example-input) in the project root and
+[travel.py from Motion](motion.md#the-travel-example) in your community effects directory.
 
 ```bash
 tte --input-file concept_input.txt --canvas-width 60 --canvas-height 14 --anchor-text c travel

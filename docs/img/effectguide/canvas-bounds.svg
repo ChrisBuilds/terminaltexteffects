@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" width="540" role="img" aria-labelledby="title desc">
+  <title id="title">Wrapped ABCDEF on a centered canvas</title>
+  <desc id="desc">An eight by five terminal surrounds a four by three canvas. ABCD occupies canvas row 3 and EF starts row 2. The origin is the first blank cell of row 1.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="35" patternUnits="userSpaceOnUse" x="52" y="40">
+      <rect width="32" height="35" fill="none" stroke="#62758b"/>
+    </pattern>
+  </defs>
+  <rect width="360" height="292" rx="12" fill="#102033"/>
+  <rect x="116" y="75" width="128" height="105" fill="#183d54"/>
+  <rect x="116" y="75" width="128" height="70" fill="#534633"/>
+  <rect x="52" y="40" width="256" height="175" fill="url(#grid)" stroke="#bdcada"/>
+  <rect x="116" y="75" width="128" height="105" stroke="#54d6ff" stroke-width="3" fill="none"/>
+  <rect x="119" y="78" width="122" height="64" stroke="#ffd77f" stroke-dasharray="5 3" stroke-width="2" fill="none"/>
+  <g font-family="monospace" font-size="21" fill="#fff" text-anchor="middle">
+    <text y="100"><tspan x="132">A</tspan><tspan x="164">B</tspan><tspan x="196">C</tspan><tspan x="228">D</tspan></text>
+    <text y="135"><tspan x="132">E</tspan><tspan x="164">F</tspan></text>
+  </g>
+  <g font-family="sans-serif" font-size="15" font-weight="bold" fill="#e6eef9">
+    <text x="52" y="26">Terminal · 8 × 5</text>
+    <text x="190" y="26" fill="#54d6ff">Canvas · 4 × 3</text>
+    <text x="24" y="98">3</text><text x="24" y="133">2</text><text x="24" y="168">1</text>
+    <text y="239" text-anchor="middle"><tspan x="132">1</tspan><tspan x="164">2</tspan><tspan x="196">3</tspan><tspan x="228">4</tspan></text>
+    <text x="20" y="273" fill="#54d6ff">Origin (1, 1)</text>
+    <text x="181" y="273" fill="#ffd77f">Text bounds · 4 × 2</text>
+  </g>
+  <circle cx="132" cy="163" r="5" fill="#54d6ff"/>
+  <path d="M132 163L68 205V256" stroke="#54d6ff" stroke-width="2" fill="none"/>
+  <path d="M241 142L288 188V255" stroke="#ffd77f" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+</svg>
