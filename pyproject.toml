@@ -60,7 +60,7 @@ docs = [
 
 [dependency-groups]
 quality = [
-    "ruff==0.17.2",
+    "ruff==0.17.6",
     "pyright==1.1.414",
 ]
 test = [
