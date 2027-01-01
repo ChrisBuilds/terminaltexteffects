@@ -59,7 +59,7 @@ jobs:
         if: steps.revision.outputs.publish == 'true'
         with:
           python-version: "3.14"
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: steps.revision.outputs.publish == 'true'
         with:
           enable-cache: true
@@ -72,7 +72,7 @@ jobs:
         run: |
           uv sync --locked --group dev
           .venv/bin/python -m mkdocs build --strict --site-dir "$RUNNER_TEMP/site"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: steps.revision.outputs.publish == 'true'
         with:
           path: ${{ runner.temp }}/site
